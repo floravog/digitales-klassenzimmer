@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio-Oszilloskop</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .oscilloscope-display {
+            position: relative;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(226, 232, 240, 0.8);
+            overflow: hidden;
+            height: 100%;
+            min-height: 280px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            background: #e2e8f0;
+            border-radius: 6px;
+            height: 8px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex flex-col select-none antialiased overflow-hidden">
+
+    <!-- Header / Titelbereich -->
+    <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap justify-between items-center gap-3 shadow-sm shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-blue-50 rounded-xl border border-blue-100 text-blue-600">
+                <i class="fa-solid fa-wave-square text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-slate-900 tracking-tight">Audio-Oszilloskop für den Unterricht</h1>
+                <p class="text-[11px] text-slate-500">Akustik & Schwingungslehre anschaulich untersuchen</p>
+            </div>
+        </div>
+
+        <!-- Status Anzeige -->
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            <span id="statusLed" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="statusText" class="text-xs font-semibold font-mono tracking-wide text-slate-600">STATUS: MIKROFON...</span>
+        </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="flex-1 p-3 md:p-4 flex flex-col md:flex-row gap-4 min-h-0 overflow-y-auto md:overflow-hidden">
+        
+        <!-- LINKS: Oszilloskop Bildschirm Container -->
+        <div class="flex-1 flex flex-col min-h-[300px] md:min-h-0 relative bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            
+            <canvas id="oscCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing relative z-0"></canvas>
+
+            <!-- Hinweis falls Browser AudioContext wegen Autoplay-Policy pausiert hat -->
+            <button id="audioResumeAlert" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition">
+                <i class="fa-solid fa-volume-high"></i>
+                <span>Klicken, um Audio-Eingang zu starten</span>
+            </button>
+
+            <!-- Countdown Overlay für Timer -->
+            <div id="countdownOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/40 backdrop-blur-md flex flex-col items-center justify-center">
+                <div class="bg-white p-6 rounded-3xl shadow-2xl border border-slate-100 flex flex-col items-center min-w-[220px]">
+                    <span id="countdownNumber" class="text-6xl font-extrabold font-mono text-blue-600 animate-bounce">3</span>
+                    <span id="countdownSub" class="text-xs font-medium text-slate-500 mt-2">Gleich wird aufgenommen...</span>
+                </div>
+            </div>
+
+            <!-- Interaktions-Hinweis unten links -->
+            <div class="absolute bottom-3 left-3 z-10 pointer-events-none text-[11px] font-mono text-slate-600 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-lg border border-slate-200 shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-hand-pointer text-blue-600"></i>
+                <span>Gedrückt halten & ziehen: Schwingung im Standbild verschieben</span>
+            </div>
+        </div>
+
+        <!-- RECHTS: Bedienelemente Sidebar -->
+        <div class="w-full md:w-80 lg:w-96 flex flex-col gap-3 shrink-0 overflow-y-auto">
+
+            <!-- Fehlermeldung Mikrofon -->
+            <div id="micErrorAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-xl flex flex-col gap-2 text-xs shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-base text-rose-600 mt-0.5"></i>
+                        <div class="flex flex-col gap-1">
+                            <span id="micErrorText"><strong>Mikrofon-Zugriff erforderlich:</strong> Bitte erlaube den Mikrofonzugriff im Browser.</span>
+                            <span id="micErrorDetail" class="text-[10px] font-mono text-rose-600/90 break-all"></span>
+                        </div>
+                    </div>
+                    <button id="btnCloseAlert" class="text-rose-500 hover:text-rose-800"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <button id="btnRetryMic" class="self-start bg-rose-600 hover:bg-rose-700 text-white font-semibold px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Mikrofon aktivieren / neu verbinden</span>
+                </button>
+            </div>
+            
+            <!-- BLOCK 1: START / STOPP & TIMER -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col gap-2.5">
+                <h2 class="text-xs font-bold font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-play text-blue-600"></i> Steuerung
+                </h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnStartStop" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex flex-col items-center justify-center gap-1 shadow-sm transition">
+                        <i id="iconStartStop" class="fa-solid fa-pause text-sm"></i>
+                        <span id="textStartStop">Stopp (Freeze)</span>
+                    </button>
+                    <button id="btnTimer" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold py-2.5 px-3 rounded-xl text-xs border border-slate-200 flex flex-col items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-stopwatch text-sm text-amber-500"></i>
+                        <span>Timer (3 Sek)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BLOCK 2: TRIGGER (KLATSCHEN-ERKENNUNG) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col gap-2.5">
+                <h2 class="text-xs font-bold font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-amber-500"></i> Impuls-Trigger
+                </h2>
+                <button id="btnTriggerClap" class="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-hands-clapping"></i>
+                    <span>Auf Klatschen warten</span>
+                </button>
+                <p class="text-[10px] text-slate-400 text-center leading-tight">
+                    Friert das Bild automatisch beim ersten lauten Geräusch ein.
+                </p>
+            </div>
+
+            <!-- BLOCK 3: GAIN & ZOOM (REGLER) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col gap-3">
+                <h2 class="text-xs font-bold font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-indigo-600"></i> Skalierung
+                </h2>
+                
+                <div>
+                    <div class="flex justify-between text-[11px] font-medium text-slate-600 font-mono mb-1">
+                        <span>Höhe (Gain):</span>
+                        <span id="gainVal" class="text-blue-600 font-bold">1.0x</span>
+                    </div>
+                    <input id="sliderGain" type="range" min="0.2" max="5" step="0.1" value="1.0" class="w-full">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] font-medium text-slate-600 font-mono mb-1">
+                        <span>Zeit-Zoom:</span>
+                        <span id="zoomVal" class="text-indigo-600 font-bold">100 ms</span>
+                    </div>
+                    <input id="sliderZoom" type="range" min="1" max="100" step="1" value="35" class="w-full">
+                </div>
+            </div>
+
+            <!-- BLOCK 4: EXPORT / SPEICHERN -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col gap-2.5">
+                <h2 class="text-xs font-bold font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-emerald-600"></i> Export
+                </h2>
+                <p class="text-[11px] text-slate-500 leading-snug">
+                    Erstellt ein sauberes Bild der aktuellen Welle für Hefteinträge & Protokolle.
+                </p>
+                <button id="btnExport" class="bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-file-image text-emerald-400"></i>
+                    <span>Grafik speichern (PNG)</span>
+                </button>
+            </div>
+
+            <!-- Fusszeile in Sidebar -->
+            <div class="mt-auto pt-2 text-center text-[10px] text-slate-400 font-mono">
+                Audio-Oszilloskop &bull; Physik & Akustik
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- JavaScript Logik -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const state = {
+                audioCtx: null,
+                micStream: null,
+                sourceNode: null,
+                gainNode: null,
+                analyserNode: null,
+                scriptProc: null,
+                silentNode: null,
+                initPromise: null,
+                needsUserGestureForPrompt: false,
+                audioFramesReceived: 0,
+                
+                // Ringpuffer für fortlaufende Audiodaten (5 Sekunden Aufzeichnung)
+                sampleRate: 48000,
+                ringBuffer: new Float32Array(48000 * 5),
+                frozenBuffer: new Float32Array(48000 * 5),
+                writeIndex: 0,
+                frozenWriteIndex: 0,
+                
+                // Status: 'requesting', 'no_mic', 'suspended', 'running', 'frozen', 'waiting_trigger', 'countdown'
+                isFrozen: false,
+                statusMode: 'requesting', 
+                
+                // Regler-Werte
+                gain: 1.0,
+                zoomValue: 35,
+                panOffsetSamples: 0,
+                
+                // Trigger-Schwellenwert
+                triggerThreshold: 0.18,
+                lastTriggerIndex: -1,
+
+                // Drag & Pan Steuerung
+                isDragging: false,
+                dragStartX: 0,
+                dragStartPan: 0
+            };
+
+            const canvas = document.getElementById('oscCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const statusLed = document.getElementById('statusLed');
+            const statusText = document.getElementById('statusText');
+
+            const btnStartStop = document.getElementById('btnStartStop');
+            const iconStartStop = document.getElementById('iconStartStop');
+            const textStartStop = document.getElementById('textStartStop');
+
+            const btnTimer = document.getElementById('btnTimer');
+            const countdownOverlay = document.getElementById('countdownOverlay');
+            const countdownNumber = document.getElementById('countdownNumber');
+
+            const btnTriggerClap = document.getElementById('btnTriggerClap');
+
+            const sliderGain = document.getElementById('sliderGain');
+            const gainVal = document.getElementById('gainVal');
+            const sliderZoom = document.getElementById('sliderZoom');
+            const zoomVal = document.getElementById('zoomVal');
+
+            const btnExport = document.getElementById('btnExport');
+            const micErrorAlert = document.getElementById('micErrorAlert');
+            const micErrorText = document.getElementById('micErrorText');
+            const micErrorDetail = document.getElementById('micErrorDetail');
+            const btnCloseAlert = document.getElementById('btnCloseAlert');
+            const btnRetryMic = document.getElementById('btnRetryMic');
+            const audioResumeAlert = document.getElementById('audioResumeAlert');
+
+            function getVisibleDurationMs(zoomVal) {
+                const norm = (zoomVal - 1) / 99;
+                return 2 + Math.pow(norm, 2.8) * 1998;
+            }
+
+            function formatTime(ms) {
+                if (ms >= 1000) return (ms / 1000).toFixed(2) + ' s';
+                if (ms >= 10) return Math.round(ms) + ' ms';
+                return ms.toFixed(1) + ' ms';
+            }
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                if (rect.width > 0 && rect.height > 0) {
+                    canvas.width = Math.floor(rect.width * dpr);
+                    canvas.height = Math.floor(rect.height * dpr);
+                }
+            }
+            window.addEventListener('resize', resizeCanvas);
+            new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+            resizeCanvas();
+
+            function hasLiveMic() {
+                return Boolean(
+                    state.micStream &&
+                    state.audioCtx &&
+                    state.micStream.getAudioTracks().some(t => t.readyState === 'live')
+                );
+            }
+
+            function cleanupAudio() {
+                try { if (state.scriptProc) state.scriptProc.onaudioprocess = null; } catch (e) {}
+                try { if (state.sourceNode) state.sourceNode.disconnect(); } catch (e) {}
+                try { if (state.gainNode) state.gainNode.disconnect(); } catch (e) {}
+                try { if (state.analyserNode) state.analyserNode.disconnect(); } catch (e) {}
+                try { if (state.scriptProc) state.scriptProc.disconnect(); } catch (e) {}
+                try { if (state.silentNode) state.silentNode.disconnect(); } catch (e) {}
+
+                if (state.micStream) {
+                    state.micStream.getTracks().forEach(t => t.stop());
+                    state.micStream = null;
+                }
+                if (state.audioCtx) {
+                    state.audioCtx.close().catch(() => {});
+                    state.audioCtx = null;
+                }
+
+                state.sourceNode = null;
+                state.gainNode = null;
+                state.analyserNode = null;
+                state.scriptProc = null;
+                state.silentNode = null;
+                state.audioFramesReceived = 0;
+                audioResumeAlert.classList.add('hidden');
+            }
+
+            function showMicError(htmlMessage, detailText = '') {
+                micErrorText.innerHTML = htmlMessage;
+                micErrorDetail.textContent = detailText;
+                micErrorAlert.classList.remove('hidden');
+            }
+
+            function isIframeBlocked() {
+                try {
+                    const policy = document.permissionsPolicy || document.featurePolicy;
+                    if (policy && typeof policy.allowsFeature === 'function') {
+                        return !policy.allowsFeature('microphone');
+                    }
+                } catch (e) {}
+                return false;
+            }
+
+            async function getMicPermissionState() {
+                if (!navigator.permissions || !navigator.permissions.query) return 'unknown';
+                try {
+                    const status = await navigator.permissions.query({ name: 'microphone' });
+                    return status.state;
+                } catch (e) {
+                    return 'unknown';
+                }
+            }
+
+            function syncAudioContextStateUI() {
+                if (!hasLiveMic() || !state.audioCtx) return;
+                if (state.audioCtx.state === 'running') {
+                    audioResumeAlert.classList.add('hidden');
+                    if (!state.isFrozen && state.statusMode !== 'waiting_trigger' && state.statusMode !== 'countdown') {
+                        updateUIStatus('running');
+                    }
+                } else if (state.audioCtx.state === 'suspended') {
+                    audioResumeAlert.classList.remove('hidden');
+                    if (!state.isFrozen) {
+                        updateUIStatus('suspended');
+                    }
+                }
+            }
+
+            // --- Web Audio API Initialisieren ---
+            async function initAudio(fromUserGesture = false) {
+                if (hasLiveMic()) {
+                    ensureAudioState();
+                    return true;
+                }
+                if (state.initPromise) return state.initPromise;
+
+                state.initPromise = (async () => {
+                    // Prüfe, ob ein Iframe das Mikrofon per Permissions-Policy verbietet
+                    if (isIframeBlocked()) {
+                        showMicError(
+                            '<strong>Vorschaufenster blockiert Mikrofon:</strong> Dieses eingebettete Fenster (iframe) erlaubt keinen Mikrofonzugriff. Bitte öffne die HTML-Datei direkt in einem eigenen Browser-Tab (über HTTPS oder localhost).',
+                            'Permissions-Policy: microphone disabled'
+                        );
+                        updateUIStatus('no_mic');
+                        return false;
+                    }
+
+                    // Prüfe sicheren Kontext / mediaDevices API
+                    const getUserMediaCompat = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+                        ? (constraints) => navigator.mediaDevices.getUserMedia(constraints)
+                        : null;
+
+                    if (!getUserMediaCompat) {
+                        const protoInfo = `${window.location.protocol}//${window.location.host || '(lokale Datei)'}`;
+                        showMicError(
+                            '<strong>Mikrofon hier nicht verfügbar:</strong> Der Browser blockiert den Mikrofonzugriff in diesem Kontext. Bitte öffne die Seite über <code>https://</code> oder <code>http://localhost</code> (nicht über unsicheres <code>http://</code> oder eingeschränktes <code>file://</code>).',
+                            `isSecureContext=${window.isSecureContext}, origin=${protoInfo}`
+                        );
+                        updateUIStatus('no_mic');
+                        return false;
+                    }
+
+                    cleanupAudio();
+                    if (!state.isFrozen) {
+                        updateUIStatus('requesting');
+                    }
+
+                    try {
+                        const stream = await getUserMediaCompat({ audio: true, video: false });
+                        state.needsUserGestureForPrompt = false;
+
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        const audioCtx = new AudioContext();
+
+                        state.audioCtx = audioCtx;
+                        state.micStream = stream;
+                        state.sampleRate = audioCtx.sampleRate;
+                        state.ringBuffer = new Float32Array(state.sampleRate * 5);
+                        state.frozenBuffer = new Float32Array(state.sampleRate * 5);
+                        state.writeIndex = 0;
+                        state.audioFramesReceived = 0;
+
+                        const source = audioCtx.createMediaStreamSource(stream);
+                        const gainNode = audioCtx.createGain();
+                        gainNode.gain.value = state.gain;
+
+                        const analyser = audioCtx.createAnalyser();
+                        analyser.fftSize = 2048;
+
+                        const scriptProc = audioCtx.createScriptProcessor(1024, 1, 1);
+                        scriptProc.onaudioprocess = (e) => {
+                            state.audioFramesReceived++;
+                            const input = e.inputBuffer.getChannelData(0);
+                            const output = e.outputBuffer.getChannelData(0);
+                            output.fill(0);
+
+                            const bufLen = state.ringBuffer.length;
+                            for (let i = 0; i < input.length; i++) {
+                                const val = input[i] * state.gain;
+                                state.ringBuffer[state.writeIndex] = val;
+
+                                if (state.statusMode === 'waiting_trigger') {
+                                    if (Math.abs(val) > state.triggerThreshold) {
+                                        state.lastTriggerIndex = state.writeIndex;
+                                        setTimeout(() => freezeScreen(true), 60);
+                                    }
+                                }
+
+                                state.writeIndex = (state.writeIndex + 1) % bufLen;
+                            }
+                        };
+
+                        const silentNode = audioCtx.createGain();
+                        silentNode.gain.value = 0;
+
+                        // Referenzen fest in state speichern (verhindert Garbage Collection in Chrome/Safari!)
+                        state.sourceNode = source;
+                        state.gainNode = gainNode;
+                        state.analyserNode = analyser;
+                        state.scriptProc = scriptProc;
+                        state.silentNode = silentNode;
+
+                        source.connect(gainNode);
+                        gainNode.connect(analyser);
+                        gainNode.connect(scriptProc);
+                        scriptProc.connect(silentNode);
+                        silentNode.connect(audioCtx.destination);
+
+                        audioCtx.onstatechange = syncAudioContextStateUI;
+
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                        syncAudioContextStateUI();
+
+                        stream.getAudioTracks().forEach(track => {
+                            track.onended = () => {
+                                cleanupAudio();
+                                showMicError(
+                                    '<strong>Mikrofon getrennt:</strong> Die Mikrofon-Verbindung wurde beendet. Bitte prüfe die Berechtigung oder schließe dein Mikrofon erneut an.',
+                                    'MediaStreamTrack ended'
+                                );
+                                updateUIStatus('no_mic');
+                            };
+                        });
+
+                        micErrorAlert.classList.add('hidden');
+                        return true;
+                    } catch (err) {
+                        console.warn('Mikrofon konnte nicht aktiviert werden:', err);
+                        cleanupAudio();
+
+                        const permState = await getMicPermissionState();
+                        const detail = `${err.name || 'Error'}: ${err.message || 'Unbekannter Fehler'} (permission=${permState}, secure=${window.isSecureContext})`;
+
+                        if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                            showMicError('<strong>Kein Mikrofon gefunden:</strong> Bitte schließe ein Mikrofon an oder wähle in den Systemeinstellungen ein Eingabegerät aus.', detail);
+                        } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                            showMicError('<strong>Mikrofon belegt:</strong> Das Mikrofon wird bereits von einer anderen App oder einem anderen Tab blockiert.', detail);
+                        } else if (window.self !== window.top && err.name === 'NotAllowedError') {
+                            showMicError('<strong>Zugriff blockiert:</strong> Entweder fehlt die Mikrofon-Erlaubnis im Browser oder ein übergeordnetes Vorschaufenster (iframe) blockiert das Mikrofon.', detail);
+                        } else if (!fromUserGesture && permState === 'prompt') {
+                            // Manche Browser erlauben die Abfrage erst nach einem Klick
+                            state.needsUserGestureForPrompt = true;
+                            showMicError('<strong>Mikrofon-Freigabe starten:</strong> Klicke einmal auf „Mikrofon aktivieren“ oder auf das Oszilloskop, um den Berechtigungsdialog zu öffnen.', detail);
+                        } else {
+                            showMicError('<strong>Mikrofon-Zugriff erforderlich:</strong> Bitte erlaube den Zugriff im Browser (Schloss-/Mikrofonsymbol in der Adressleiste) und in den Betriebssystem-Einstellungen. Falls du es gerade manuell erlaubt hast, klicke unten auf „Mikrofon aktivieren“.', detail);
+                        }
+
+                        updateUIStatus('no_mic');
+                        return false;
+                    } finally {
+                        state.initPromise = null;
+                    }
+                })();
+
+                return state.initPromise;
+            }
+
+            function ensureAudioState() {
+                if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                    state.audioCtx.resume().then(syncAudioContextStateUI).catch(() => {});
+                }
+            }
+
+            // Reagiert automatisch, wenn die Berechtigung manuell im Browser geändert wird
+            async function setupPermissionWatcher() {
+                if (!navigator.permissions || !navigator.permissions.query) return;
+                try {
+                    const permStatus = await navigator.permissions.query({ name: 'microphone' });
+                    permStatus.onchange = () => {
+                        if ((permStatus.state === 'granted' || permStatus.state === 'prompt') && !hasLiveMic()) {
+                            initAudio(false);
+                        } else if (permStatus.state === 'denied') {
+                            cleanupAudio();
+                            showMicError('<strong>Mikrofon-Zugriff blockiert:</strong> Bitte erlaube den Zugriff in den Browser-Einstellungen.', 'permissions.onchange -> denied');
+                            updateUIStatus('no_mic');
+                        }
+                    };
+                } catch (e) {}
+            }
+
+            async function checkPermissionAndAutoConnect() {
+                if (hasLiveMic()) {
+                    ensureAudioState();
+                    return;
+                }
+                const permState = await getMicPermissionState();
+                if (permState === 'granted') {
+                    initAudio(false);
+                }
+            }
+
+            if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+                navigator.mediaDevices.addEventListener('devicechange', () => {
+                    if (!hasLiveMic()) {
+                        checkPermissionAndAutoConnect();
+                    }
+                });
+            }
+
+            // --- Status-Verwaltung & UI Updates ---
+            function updateUIStatus(mode) {
+                state.statusMode = mode;
+
+                if (mode === 'requesting') {
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+                    statusText.textContent = 'STATUS: MIKROFON...';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-amber-600';
+                } else if (mode === 'suspended') {
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+                    statusText.textContent = 'STATUS: KLICK NÖTIG';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-amber-600';
+                } else if (mode === 'no_mic') {
+                    state.isFrozen = false;
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                    statusText.textContent = 'STATUS: KEIN MIKROFON';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-rose-600';
+                    btnTriggerClap.classList.remove('animate-pulse-ring');
+                } else if (mode === 'running') {
+                    state.isFrozen = false;
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]';
+                    statusText.textContent = 'STATUS: LIVE';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-slate-700';
+                    
+                    textStartStop.textContent = 'Stopp (Freeze)';
+                    iconStartStop.className = 'fa-solid fa-pause text-sm';
+                    btnStartStop.className = 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow-sm transition';
+                    btnTriggerClap.classList.remove('animate-pulse-ring');
+                } else if (mode === 'frozen') {
+                    state.isFrozen = true;
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]';
+                    statusText.textContent = 'STATUS: GESTOPPT';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-rose-600';
+
+                    textStartStop.textContent = 'Start (Live)';
+                    iconStartStop.className = 'fa-solid fa-play text-sm';
+                    btnStartStop.className = 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex flex-col items-center justify-center gap-1.5 shadow-sm transition';
+                    btnTriggerClap.classList.remove('animate-pulse-ring');
+                } else if (mode === 'waiting_trigger') {
+                    state.isFrozen = false;
+                    statusLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shadow-[0_0_6px_#f59e0b]';
+                    statusText.textContent = 'STATUS: TRIGGER BEREIT';
+                    statusText.className = 'text-xs font-semibold font-mono tracking-wide text-amber-600';
+                    btnTriggerClap.classList.add('animate-pulse-ring');
+                }
+            }
+
+            function freezeScreen(isTriggered = false) {
+                state.frozenBuffer.set(state.ringBuffer);
+                state.frozenWriteIndex = isTriggered && state.lastTriggerIndex >= 0 ? state.lastTriggerIndex : state.writeIndex;
+                state.panOffsetSamples = 0;
+                updateUIStatus('frozen');
+            }
+
+            function unfreezeScreen() {
+                state.panOffsetSamples = 0;
+                if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                    updateUIStatus('suspended');
+                    ensureAudioState();
+                } else {
+                    updateUIStatus('running');
+                }
+            }
+
+            // --- 1. Start / Stopp (Freeze) Button ---
+            btnStartStop.addEventListener('click', async () => {
+                const hadMic = hasLiveMic();
+                const ok = await initAudio(true);
+                if (!ok) return;
+                ensureAudioState();
+
+                if (!hadMic) {
+                    unfreezeScreen();
+                    return;
+                }
+
+                if (state.isFrozen) {
+                    unfreezeScreen();
+                } else {
+                    freezeScreen();
+                }
+            });
+
+            // --- 2. Timer (3-Sekunden Countdown) ---
+            btnTimer.addEventListener('click', async () => {
+                const ok = await initAudio(true);
+                if (!ok) return;
+                ensureAudioState();
+                unfreezeScreen();
+
+                updateUIStatus('countdown');
+                countdownOverlay.classList.remove('hidden');
+
+                let count = 3;
+                countdownNumber.textContent = count;
+
+                const timerInterval = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        countdownNumber.textContent = count;
+                    } else {
+                        clearInterval(timerInterval);
+                        countdownOverlay.classList.add('hidden');
+                        setTimeout(() => freezeScreen(), 300);
+                    }
+                }, 1000);
+            });
+
+            // --- 3. Trigger (Auf Klatschen / Ton warten) ---
+            btnTriggerClap.addEventListener('click', async () => {
+                const ok = await initAudio(true);
+                if (!ok) return;
+                ensureAudioState();
+                unfreezeScreen();
+                updateUIStatus('waiting_trigger');
+            });
+
+            // --- 4. Gain Slider ---
+            sliderGain.addEventListener('input', (e) => {
+                state.gain = parseFloat(e.target.value);
+                gainVal.textContent = state.gain.toFixed(1) + 'x';
+                if (state.gainNode) {
+                    state.gainNode.gain.value = state.gain;
+                }
+            });
+
+            // --- 5. Zoom Slider ---
+            sliderZoom.addEventListener('input', (e) => {
+                state.zoomValue = parseFloat(e.target.value);
+                const durationMs = getVisibleDurationMs(state.zoomValue);
+                zoomVal.textContent = formatTime(durationMs);
+            });
+            zoomVal.textContent = formatTime(getVisibleDurationMs(state.zoomValue));
+
+            // --- Verschieben der Schwingung (Drag / Pan) ---
+            function handleStart(clientX) {
+                state.isDragging = true;
+                state.dragStartX = clientX;
+                state.dragStartPan = state.panOffsetSamples;
+            }
+
+            function handleMove(clientX) {
+                if (!state.isDragging) return;
+                const deltaX = clientX - state.dragStartX;
+                const durationMs = getVisibleDurationMs(state.zoomValue);
+                const visibleSamples = Math.floor((durationMs / 1000) * state.sampleRate);
+                
+                const samplesPerPixel = visibleSamples / canvas.width;
+                state.panOffsetSamples = Math.round(state.dragStartPan - (deltaX * samplesPerPixel));
+            }
+
+            function handleEnd() {
+                state.isDragging = false;
+            }
+
+            canvas.addEventListener('mousedown', (e) => handleStart(e.clientX));
+            window.addEventListener('mousemove', (e) => handleMove(e.clientX));
+            window.addEventListener('mouseup', handleEnd);
+
+            canvas.addEventListener('touchstart', (e) => handleStart(e.touches[0].clientX));
+            window.addEventListener('touchmove', (e) => handleMove(e.touches[0].clientX));
+            window.addEventListener('touchend', handleEnd);
+
+            // --- 6. PNG Export ---
+            btnExport.addEventListener('click', () => {
+                const link = document.createElement('a');
+                const now = new Date();
+                const timeStr = `${now.getHours()}-${now.getMinutes()}-${now.getSeconds()}`;
+                link.download = `Audio_Schwingung_${timeStr}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+
+            btnCloseAlert.addEventListener('click', () => {
+                micErrorAlert.classList.add('hidden');
+            });
+
+            btnRetryMic.addEventListener('click', async () => {
+                const ok = await initAudio(true);
+                if (ok) ensureAudioState();
+            });
+
+            audioResumeAlert.addEventListener('click', () => {
+                ensureAudioState();
+            });
+
+            // Globale User-Interaktion: Entsperrt AudioContext & startet ggf. Prompt
+            function handleUserInteraction() {
+                ensureAudioState();
+                if (!hasLiveMic() && state.needsUserGestureForPrompt) {
+                    state.needsUserGestureForPrompt = false;
+                    initAudio(true);
+                }
+            }
+
+            ['click', 'touchend', 'mouseup', 'keydown'].forEach(evt => {
+                document.addEventListener(evt, handleUserInteraction, { passive: true });
+            });
+
+            window.addEventListener('focus', checkPermissionAndAutoConnect);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    checkPermissionAndAutoConnect();
+                }
+            });
+
+            // --- Clean Grid & Marker Zeichnen ---
+            function drawCleanGrid(w, h, durationMs) {
+                const cols = 10;
+                const rows = 8;
+
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+                for (let i = 0; i <= cols; i++) {
+                    const x = (i / cols) * w;
+                    ctx.moveTo(x, 0); ctx.lineTo(x, h);
+                }
+                for (let j = 0; j <= rows; j++) {
+                    const y = (j / rows) * h;
+                    ctx.moveTo(0, y); ctx.lineTo(w, y);
+                }
+                ctx.stroke();
+
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+                ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `${Math.max(10, Math.floor(h * 0.035))}px sans-serif`;
+                
+                const msPerDiv = durationMs / cols;
+                ctx.textAlign = 'right';
+                ctx.fillText(`Zeitachse: ~${formatTime(msPerDiv)} / Kästchen`, w - 16, h - 14);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(`Amplitude (V)`, 16, 24);
+            }
+
+            function getLinearBuffer(sourceBuf, startIdx, numSamples) {
+                const bufLen = sourceBuf.length;
+                const out = new Float32Array(numSamples);
+                for (let i = 0; i < numSamples; i++) {
+                    let idx = (startIdx + i) % bufLen;
+                    if (idx < 0) idx += bufLen;
+                    out[i] = sourceBuf[idx] || 0;
+                }
+                return out;
+            }
+
+            // --- Main Render Loop ---
+            function render() {
+                requestAnimationFrame(render);
+
+                const w = canvas.width;
+                const h = canvas.height;
+                if (w === 0 || h === 0) return;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+
+                // Fallback: Falls ScriptProcessor noch keine Frames geliefert hat, AnalyserNode nutzen
+                if (!state.isFrozen && state.analyserNode && state.audioCtx && state.audioCtx.state === 'running' && state.audioFramesReceived === 0) {
+                    const tmp = new Float32Array(state.analyserNode.fftSize);
+                    state.analyserNode.getFloatTimeDomainData(tmp);
+                    const bufLen = state.ringBuffer.length;
+                    for (let i = 0; i < tmp.length; i++) {
+                        state.ringBuffer[(state.writeIndex + i) % bufLen] = tmp[i] * state.gain;
+                    }
+                    state.writeIndex = (state.writeIndex + tmp.length) % bufLen;
+                }
+
+                const sourceBuf = state.isFrozen ? state.frozenBuffer : state.ringBuffer;
+                const bufLen = sourceBuf.length;
+
+                const durationMs = getVisibleDurationMs(state.zoomValue);
+                const visibleSamples = Math.max(10, Math.floor((durationMs / 1000) * state.sampleRate));
+
+                drawCleanGrid(w, h, durationMs);
+
+                const headIndex = state.isFrozen ? state.frozenWriteIndex : state.writeIndex;
+                let startIdx = (headIndex - visibleSamples + bufLen) % bufLen;
+                startIdx = (startIdx + state.panOffsetSamples + bufLen) % bufLen;
+
+                const linearData = getLinearBuffer(sourceBuf, startIdx, visibleSamples);
+
+                const centerY = h / 2;
+                const ampScale = h * 0.42;
+                const samplesPerPixel = visibleSamples / w;
+
+                if (samplesPerPixel <= 1.2) {
+                    const gradient = ctx.createLinearGradient(0, 0, 0, h);
+                    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.15)');
+                    gradient.addColorStop(0.5, 'rgba(37, 99, 235, 0.02)');
+                    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.15)');
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, centerY);
+
+                    for (let x = 0; x < w; x++) {
+                        const idx = Math.min(linearData.length - 1, Math.floor(x * samplesPerPixel));
+                        const val = linearData[idx];
+                        const y = centerY - (val * ampScale);
+                        ctx.lineTo(x, y);
+                    }
+
+                    ctx.lineTo(w, centerY);
+                    ctx.closePath();
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.lineWidth = Math.max(2, Math.floor(h * 0.006));
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+
+                    for (let x = 0; x < w; x++) {
+                        const idx = Math.min(linearData.length - 1, Math.floor(x * samplesPerPixel));
+                        const val = linearData[idx];
+                        const y = centerY - (val * ampScale);
+
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                } else {
+                    const minVals = new Float32Array(w);
+                    const maxVals = new Float32Array(w);
+
+                    for (let x = 0; x < w; x++) {
+                        const sStart = Math.floor(x * samplesPerPixel);
+                        const sEnd = Math.min(linearData.length, Math.floor((x + 1) * samplesPerPixel));
+                        
+                        let minV = 1.0;
+                        let maxV = -1.0;
+
+                        for (let s = sStart; s < sEnd; s++) {
+                            const v = linearData[s];
+                            if (v < minV) minV = v;
+                            if (v > maxV) maxV = v;
+                        }
+
+                        minVals[x] = minV > maxV ? 0 : minV;
+                        maxVals[x] = maxV < minV ? 0 : maxV;
+                    }
+
+                    ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+                    ctx.beginPath();
+                    for (let x = 0; x < w; x++) {
+                        const yMax = centerY - (maxVals[x] * ampScale);
+                        if (x === 0) ctx.moveTo(x, yMax);
+                        else ctx.lineTo(x, yMax);
+                    }
+                    for (let x = w - 1; x >= 0; x--) {
+                        const yMin = centerY - (minVals[x] * ampScale);
+                        ctx.lineTo(x, yMin);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.lineWidth = Math.max(1.5, Math.floor(h * 0.005));
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+
+                    for (let x = 0; x < w; x++) {
+                        const yMax = centerY - (maxVals[x] * ampScale);
+                        const yMin = centerY - (minVals[x] * ampScale);
+
+                        if (x === 0) {
+                            ctx.moveTo(x, yMax);
+                            ctx.lineTo(x, yMin);
+                        } else {
+                            ctx.lineTo(x, yMax);
+                            ctx.lineTo(x, yMin);
+                        }
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            render();
+            setupPermissionWatcher();
+            initAudio(false);
+        });
+    </script>
+</body>
+</html>
