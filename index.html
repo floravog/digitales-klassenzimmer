@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="canopy">
+<title>Weihnachts-Escape-Room: Der verschlossene Schlitten-Hangar</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Canopy base + Christmas palette */
+  --background: #faf6ef;
+  --surface-container-low: #f2ebe0;
+  --surface-container: #e8dfd0;
+  --surface-container-high: #ddd1be;
+  --surface-paper: #fffdf8;
+
+  /* Ink */
+  --on-surface: #1e241f;
+  --ink-black: #111312;
+  --on-surface-variant: #4a524b;
+
+  /* Lines */
+  --outline: #7c7566;
+  --outline-variant: #cfc5b4;
+
+  /* Christmas Accents (Tannengrün, Gold, warmes Rot) */
+  --primary: #1f5c3a;
+  --primary-hover: #17472c;
+  --on-primary: #ffffff;
+  --primary-container: #d8efe0;
+  --on-primary-container: #154229;
+
+  --secondary: #5c635c;
+
+  --tertiary: #9e6b14;
+  --tertiary-bright: #d4a02c;
+  --tertiary-container: #f7e4b7;
+  --on-tertiary-container: #634007;
+
+  --christmas-red: #a92622;
+  --christmas-red-hover: #8a1d1a;
+  --christmas-red-soft: #fae4e2;
+  --on-christmas-red-soft: #751815;
+
+  --error: #b83230;
+  --on-error: #ffffff;
+
+  /* Data / SVG colors */
+  --data-1: #1f5c3a;
+  --data-2: #9e6b14;
+  --data-3: #a92622;
+  --data-4: #2d5a7b;
+  --data-context: #969084;
+  --grid-line: #d4e0d7;
+  --grid-line-bold: #b6c9bc;
+  --bonus-tri-1-fill: rgb(45 90 123 / 0.14);
+  --bonus-tri-2-fill: rgb(158 107 20 / 0.18);
+  --bonus-tri-3-fill: rgb(169 38 34 / 0.16);
+
+  /* Fonts */
+  --font-headline: 'Literata', Georgia, serif;
+  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.625rem;
+  --rounded-lg: 1rem;
+  --rounded-full: 9999px;
+
+  /* Effects */
+  --shadow-soft: 0 4px 20px rgb(30 36 31 / 0.07);
+  --shadow-soft-hover: 0 8px 28px rgb(30 36 31 / 0.11);
+  --border-soft: 1px solid rgb(207 197 180 / 0.8);
+  --focus-glow: 0 0 0 3px rgb(31 92 58 / 0.28);
+
+  /* 3. Shared tokens */
+  --positive: #1f5c3a;
+  --warning: #9e6b14;
+  --focus: #1f5c3a;
+
+  /* Type scale (Focused Tool / Interactive Learning) */
+  --display-size: clamp(1.85rem, 1.35rem + 1.6vw, 2.55rem);
+  --headline-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+
+header { position: static !important; }
+
+/* Festive top garland bar */
+.garland-strip {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-hover) 50%, var(--primary) 100%);
+  border-bottom: 3px solid var(--tertiary-bright);
+  padding: var(--space-xs) var(--space-lg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-md);
+  overflow: hidden;
+}
+.bulb {
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 45% 45%;
+  display: inline-block;
+  flex-shrink: 0;
+  opacity: 0.92;
+  animation: twinkle 2.4s var(--ease-in-out) infinite;
+}
+.bulb-gold { background: var(--tertiary-bright); box-shadow: 0 0 8px var(--tertiary-bright); }
+.bulb-red { background: var(--christmas-red); box-shadow: 0 0 8px var(--christmas-red); animation-delay: 0.6s; }
+.bulb-green { background: var(--primary-container); box-shadow: 0 0 8px var(--primary-container); animation-delay: 1.2s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.92); }
+}
+
+/* Header: only brand left, ONLY Hangar-Lock + solved stations right */
+.app-header {
+  background: var(--surface-paper);
+  border-bottom: var(--border-soft);
+  padding: var(--space-md) var(--space-lg);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.brand-title {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--primary);
+  margin: 0;
+}
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.station-pills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.station-pill {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--rounded);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+  cursor: pointer;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.station-pill:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.station-pill:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.station-pill.is-active {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  border-color: var(--tertiary-bright);
+}
+.station-pill.is-solved {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+.lock-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--rounded-full);
+  background: var(--christmas-red-soft);
+  color: var(--on-christmas-red-soft);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  border: 1px solid var(--christmas-red);
+}
+.lock-indicator.is-open {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+
+/* Main container */
+.app-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+/* Views (single-page separated rooms) */
+.room-view {
+  display: none;
+  animation: fadeSlide var(--dur-short) var(--ease-out);
+}
+.room-view.is-visible {
+  display: block;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Festive hero panels for Start and Win pages */
+.festive-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 68%, var(--christmas-red-hover) 100%);
+  color: var(--on-primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl);
+  border: 2px solid var(--tertiary-bright);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: var(--space-lg);
+}
+.festive-hero h1 {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  line-height: 1.15;
+  margin: 0 0 var(--space-md) 0;
+  color: var(--on-primary);
+}
+.festive-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.snow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  color: var(--on-primary);
+  opacity: 0.25;
+  font-size: 1.15rem;
+  user-select: none;
+  animation: snowFloat 8s linear infinite;
+}
+@keyframes snowFloat {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.28; }
+  85% { opacity: 0.28; }
+  100% { transform: translateY(240px) rotate(180deg); opacity: 0; }
+}
+
+/* Station Title: ONLY large black task title, NO small subtitle! */
+.station-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--tertiary-bright);
+}
+.station-title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 700;
+  color: var(--ink-black);
+  margin: 0;
+  line-height: 1.15;
+}
+.code-pill-badge {
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--rounded-full);
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  border: 1px solid var(--tertiary);
+}
+.code-pill-badge.is-unlocked {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+
+/* Cards & Context Boxes */
+.card {
+  background: var(--surface-paper);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  border: var(--border-soft);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: var(--space-lg);
+}
+.card-loam {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  border: var(--border-soft);
+  margin-bottom: var(--space-lg);
+}
+.story-callout {
+  background: var(--surface-container-low);
+  border-left: 5px solid var(--christmas-red);
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.important-note {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  border: 1px solid var(--tertiary-bright);
+  border-radius: var(--rounded);
+  padding: var(--space-md) var(--space-lg);
+  margin-top: var(--space-md);
+  font-weight: 600;
+}
+
+.task-heading {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  color: var(--ink-black);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.65rem 1.25rem;
+  min-height: 44px;
+  border-radius: var(--rounded);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.btn:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-glow);
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+.btn-red {
+  background: var(--christmas-red);
+  color: var(--on-primary);
+}
+.btn-red:hover:not(:disabled) {
+  background: var(--christmas-red-hover);
+  transform: translateY(-1px);
+}
+.btn-gold {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  border-color: var(--tertiary);
+}
+.btn-gold:hover:not(:disabled) {
+  background: var(--tertiary-bright);
+  color: var(--ink-black);
+}
+.btn-secondary {
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-color: var(--outline-variant);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Inputs & Form rows */
+.input-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: end;
+  margin: var(--space-md) 0;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.math-input {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.55rem 0.8rem;
+  min-height: 44px;
+  width: 130px;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-paper);
+  color: var(--on-surface);
+}
+.math-input.wide {
+  width: 180px;
+}
+.math-select {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.55rem 2rem 0.55rem 0.8rem;
+  min-height: 44px;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-paper);
+  color: var(--on-surface);
+}
+
+/* Staggered Wichtel-Tipps */
+.tips-box {
+  background: var(--tertiary-container);
+  border: 1.5px solid var(--tertiary-bright);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+}
+.tips-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.tips-title {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  color: var(--on-tertiary-container);
+  margin: 0;
+  font-size: 1.05rem;
+}
+.tip-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.tip-btn {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  min-height: 36px;
+  border-radius: var(--rounded);
+  border: 1px solid var(--tertiary);
+  background: var(--surface-paper);
+  color: var(--on-tertiary-container);
+  cursor: pointer;
+}
+.tip-btn.is-open {
+  background: var(--tertiary);
+  color: var(--on-primary);
+}
+.tip-content {
+  display: none;
+  margin-top: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--surface-paper);
+  border-radius: var(--rounded);
+  border: 1px solid var(--tertiary-bright);
+  color: var(--on-surface);
+}
+.tip-content.is-visible {
+  display: block;
+}
+.tip-content p {
+  margin: 0 0 var(--space-sm) 0;
+}
+.tip-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Feedback & Solutions */
+.feedback-banner {
+  display: none;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  font-weight: 700;
+  margin-top: var(--space-md);
+}
+.feedback-banner.is-visible {
+  display: block;
+}
+.feedback-banner.is-ok {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1px solid var(--primary);
+}
+.feedback-banner.is-err {
+  background: var(--christmas-red-soft);
+  color: var(--on-christmas-red-soft);
+  border: 1px solid var(--christmas-red);
+}
+
+.solution-box {
+  display: none;
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--rounded);
+}
+.solution-box.is-visible {
+  display: block;
+}
+.solution-box h4 {
+  margin: 0 0 var(--space-xs) 0;
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+}
+
+/* Layout splits */
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.choice-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0;
+}
+.choice-card {
+  background: var(--surface-container-low);
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.choice-card:hover {
+  background: var(--surface-container);
+}
+.choice-card.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-container);
+}
+
+/* Match table */
+.match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+/* SVG containers */
+.svg-wrap {
+  background: var(--surface-paper);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.interactive-svg {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+/* Math styling */
+.math-expr {
+  font-family: var(--font-label);
+  font-weight: 600;
+  background: var(--surface-container-low);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+.lgs-block {
+  font-family: var(--font-label);
+  font-size: 0.98rem;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  line-height: 1.85;
+}
+
+/* Footer navigation inside room */
+.room-nav-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--outline-variant);
+}
+
+/* Bonus 3D controls */
+.layer-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+.layer-btn {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  padding: 0.45rem 0.8rem;
+  min-height: 38px;
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  cursor: pointer;
+}
+.layer-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.padlock-inputs {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: var(--space-lg) 0;
+}
+.code-digit-box {
+  width: 68px;
+  height: 82px;
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: 2rem;
+  font-weight: 700;
+  border-radius: var(--rounded);
+  border: 2.5px solid var(--tertiary);
+  background: var(--surface-paper);
+  color: var(--ink-black);
+}
+
+@media (max-width: 780px) {
+  .festive-hero-grid, .two-col, .choice-grid-4, .match-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .app-main { padding: var(--space-md); }
+  .festive-hero { padding: var(--space-lg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="garland-strip" aria-hidden="true">
+  <span class="bulb bulb-gold"></span>
+  <span class="bulb bulb-red"></span>
+  <span class="bulb bulb-green"></span>
+  <span class="bulb bulb-gold"></span>
+  <span class="bulb bulb-red"></span>
+  <span class="bulb bulb-green"></span>
+  <span class="bulb bulb-gold"></span>
+  <span class="bulb bulb-red"></span>
+  <span class="bulb bulb-green"></span>
+  <span class="bulb bulb-gold"></span>
+  <span class="bulb bulb-red"></span>
+  <span class="bulb bulb-green"></span>
+</div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <polygon points="14,2 24,14 19,14 25,22 3,22 9,14 4,14" fill="var(--primary)"/>
+        <rect x="12" y="22" width="4" height="4" fill="var(--tertiary)"/>
+        <circle cx="14" cy="4" r="2.2" fill="var(--tertiary-bright)"/>
+      </svg>
+      <p class="brand-title">Weihnachts-Escape-Room · Mathematik 10</p>
+    </div>
+
+    <div class="header-status">
+      <nav class="station-pills" aria-label="Gelöste Stationen">
+        <button type="button" class="station-pill is-active" id="nav-start" onclick="goToView('start')">Start</button>
+        <button type="button" class="station-pill" id="nav-s1" onclick="goToView('s1')" disabled>Station 1</button>
+        <button type="button" class="station-pill" id="nav-s2" onclick="goToView('s2')" disabled>Station 2</button>
+        <button type="button" class="station-pill" id="nav-s3" onclick="goToView('s3')" disabled>Station 3</button>
+        <button type="button" class="station-pill" id="nav-s4" onclick="goToView('s4')" disabled>Station 4</button>
+        <button type="button" class="station-pill" id="nav-lock" onclick="goToView('lock')" disabled>Schloss</button>
+      </nav>
+      <div class="lock-indicator" id="header-lock-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path id="header-lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span id="header-lock-text">Hangar verschlossen · 0/4</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ==================== STARTSEITE ==================== -->
+  <section id="view-start" class="room-view is-visible">
+    <div class="festive-hero">
+      <div class="snow-layer" aria-hidden="true">
+        <span class="snowflake" style="left:8%; animation-delay:0s;">❄</span>
+        <span class="snowflake" style="left:22%; animation-delay:1.8s;">✦</span>
+        <span class="snowflake" style="left:39%; animation-delay:0.9s;">❄</span>
+        <span class="snowflake" style="left:58%; animation-delay:2.6s;">❄</span>
+        <span class="snowflake" style="left:76%; animation-delay:1.1s;">✦</span>
+        <span class="snowflake" style="left:91%; animation-delay:3.2s;">❄</span>
+      </div>
+      <div class="festive-hero-grid">
+        <div>
+          <h1>Rettet die Bescherung: Der verschlossene Schlitten-Hangar</h1>
+          <p>Heiligabend steht vor der Tür! Der fertig beladene Weihnachtsschlitten steht abfahrbereit im Nordpol-Hangar — doch das digitale Hangar-Sicherheitsschloss wurde versehentlich verriegelt. Damit die Geschenke rechtzeitig ausgetragen werden können, müsst ihr an vier mathematischen Sicherheitsstationen den vierteiligen Sicherheitscode ermitteln.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); margin-top:var(--space-lg);">
+            <button type="button" class="btn btn-gold" onclick="startEscapeRoom()">Mission starten: Zu Station 1 →</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-all" onclick="resetAllProgress(this)">Fortschritt zurücksetzen</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center;">
+          <!-- Festive Hangar & Sleigh Illustration -->
+          <svg viewBox="0 0 320 220" width="320" height="220" aria-hidden="true">
+            <rect x="20" y="60" width="280" height="140" rx="14" fill="var(--surface-paper)" stroke="var(--tertiary-bright)" stroke-width="3"/>
+            <path d="M12 68 Q160 6 308 68" fill="var(--christmas-red)" stroke="var(--tertiary-bright)" stroke-width="3"/>
+            <rect x="65" y="90" width="190" height="110" rx="8" fill="var(--on-surface)" stroke="var(--tertiary)" stroke-width="2"/>
+            <!-- Sleigh inside hangar -->
+            <path d="M95 168 Q125 182 185 178 Q210 175 218 162" fill="none" stroke="var(--tertiary-bright)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M105 142 L182 142 L195 162 L112 162 Z" fill="var(--christmas-red)" stroke="var(--tertiary-bright)" stroke-width="2"/>
+            <rect x="122" y="124" width="20" height="18" rx="2" fill="var(--primary)" stroke="var(--tertiary-bright)" stroke-width="1.5"/>
+            <rect x="148" y="120" width="22" height="22" rx="2" fill="var(--tertiary-bright)" stroke="var(--surface-paper)" stroke-width="1.5"/>
+            <!-- Padlock bar across hangar door -->
+            <line x1="65" y1="145" x2="255" y2="145" stroke="var(--tertiary-bright)" stroke-width="4" stroke-dasharray="10 6"/>
+            <circle cx="160" cy="145" r="18" fill="var(--christmas-red)" stroke="var(--tertiary-bright)" stroke-width="2.5"/>
+            <rect x="152" y="143" width="16" height="12" rx="2" fill="var(--tertiary-container)"/>
+            <path d="M155 143 V138 a5 5 0 0 1 10 0 V143" fill="none" stroke="var(--tertiary-container)" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="task-heading">Eure Check-in-Mission (Kapitel III: Vektoren – Geraden im Raum)</h2>
+      <p>Bearbeitet die vier Stationen nacheinander. Erst wenn alle Teilaufgaben einer Station richtig gelöst sind, erhaltet ihr die zugehörige Code-Ziffer und könnt zur nächsten Station weitergehen. Der Taschenrechner ist erlaubt; bei Kommazahlen akzeptieren die Eingabefelder sowohl Komma als auch Punkt (z.&nbsp;B. <span class="math-expr">6,0</span> oder <span class="math-expr">6.0</span>). Wenn ihr feststeckt, öffnet die gestaffelten Wichtel-Tipps!</p>
+      <div class="important-note">
+        Wichtiger Hinweis: Lest nach jeder erledigten Aufgabe die eingeblendete Lösung aufmerksam durch! Sie sichert euer Grundwissen für den weiteren Unterricht im Kapitel „Vektoren – Geraden im Raum“.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STATION 1 ==================== -->
+  <section id="view-s1" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Station 1: Punkte im Koordinatensystem</h1>
+      <span class="code-pill-badge" id="s1-code-badge">Code-Ziffer 1: noch gesperrt</span>
+    </div>
+
+    <div class="story-callout">
+      <strong>Hangar-Kontext:</strong> Vor dem Start des Weihnachtsschlittens müssen die Landekoordinaten und die Ausrichtung der Radar-Reflektoren rund um das Hangar-Vorfeld kalibriert werden.
+    </div>
+
+    <!-- 1a -->
+    <div class="card" id="card-1a">
+      <h2 class="task-heading">Aufgabe 1a: Punkt ablesen</h2>
+      <div class="two-col">
+        <div>
+          <p>Lies die Koordinaten des markierten Radar-Punktes <strong>A</strong> aus dem Koordinatensystem ab und gib sie in die Felder ein.</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s1a-x">x-Koordinate von A</label>
+              <input class="math-input" id="s1a-x" type="text" inputmode="decimal" placeholder="z. B. 2">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s1a-y">y-Koordinate von A</label>
+              <input class="math-input" id="s1a-y" type="text" inputmode="decimal" placeholder="z. B. -1">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check1a()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 1a</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1a-1', this)">Tipp 1</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1a-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-1a-1">
+              <p>Starte immer im Ursprung (0 | 0). Lies zuerst auf der waagrechten x-Achse ab, wie weit der Punkt nach links (negativ) oder rechts (positiv) verschoben ist.</p>
+            </div>
+            <div class="tip-content" id="tip-1a-2">
+              <p>Gehe danach senkrecht bis zum Punkt A und lies den Wert auf der senkrechten y-Achse ab. Nach oben ist positiv, nach unten negativ.</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-1a"></div>
+          <div class="solution-box" id="sol-1a">
+            <h4>Ausführliche Lösung zu 1a</h4>
+            <p>Vom Ursprung (0 | 0) geht man <strong>3 Einheiten nach links</strong> (x = −3) und <strong>2 Einheiten nach oben</strong> (y = 2). Somit lautet der Punkt <strong>A(−3 | 2)</strong>.</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1a" viewBox="0 0 360 360" width="360" height="360" aria-label="Koordinatensystem mit Punkt A"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1b -->
+    <div class="card" id="card-1b">
+      <h2 class="task-heading">Aufgabe 1b: Punkt interaktiv setzen</h2>
+      <div class="two-col">
+        <div>
+          <p>Setze den Signalpunkt <strong>B(4 | −3)</strong> exakt auf die passende Kästchenkreuzung im Koordinatensystem, indem du in das Gitter klickst.</p>
+          <p>Aktuell gesetzter Punkt: <span class="math-expr" id="s1b-picked-display">noch nicht gesetzt</span></p>
+          <div class="input-grid">
+            <button type="button" class="btn btn-primary" onclick="check1b()">Position prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 1b</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1b-1', this)">Tipp 1</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1b-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-1b-1">
+              <p>Die erste Koordinate (x = 4) gibt den Schritt nach rechts auf der x-Achse an. Zähle vom Ursprung aus 4 Kästcheneinheiten nach rechts.</p>
+            </div>
+            <div class="tip-content" id="tip-1b-2">
+              <p>Die zweite Koordinate (y = −3) gibt den Schritt nach unten an. Gehe von x = 4 genau 3 Einheiten nach unten in den 4. Quadranten und klicke auf die Kreuzung.</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-1b"></div>
+          <div class="solution-box" id="sol-1b">
+            <h4>Ausführliche Lösung zu 1b</h4>
+            <p>Der Punkt <strong>B(4 | −3)</strong> liegt 4 Einheiten rechts vom Ursprung und 3 Einheiten unterhalb der x-Achse im IV. Quadranten.</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1b" class="interactive-svg" viewBox="0 0 360 360" width="360" height="360" aria-label="Interaktives Koordinatensystem für Punkt B"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1c -->
+    <div class="card" id="card-1c">
+      <h2 class="task-heading">Aufgabe 1c: Punkte an Achsen spiegeln</h2>
+      <div class="two-col">
+        <div>
+          <p>Spiegele den Reflektor <strong>P(2 | 4)</strong> an der <strong>x-Achse</strong> zu P<sub>x</sub> und den Reflektor <strong>Q(−3 | −1)</strong> an der <strong>y-Achse</strong> zu Q<sub>y</sub>. Gib die Koordinaten beider Spiegelpunkte an.</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s1c-px-x">P<sub>x</sub>: x-Koordinate</label>
+              <input class="math-input" id="s1c-px-x" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s1c-px-y">P<sub>x</sub>: y-Koordinate</label>
+              <input class="math-input" id="s1c-px-y" type="text" inputmode="decimal">
+            </div>
+          </div>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s1c-qy-x">Q<sub>y</sub>: x-Koordinate</label>
+              <input class="math-input" id="s1c-qy-x" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s1c-qy-y">Q<sub>y</sub>: y-Koordinate</label>
+              <input class="math-input" id="s1c-qy-y" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check1c()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 1c</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1c-1', this)">Tipp 1</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-1c-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-1c-1">
+              <p>Bei einer Spiegelung an der x-Achse bleibt die x-Koordinate gleich, während die y-Koordinate ihr Vorzeichen wechselt.</p>
+            </div>
+            <div class="tip-content" id="tip-1c-2">
+              <p>Bei einer Spiegelung an der y-Achse bleibt die y-Koordinate gleich, während die x-Koordinate ihr Vorzeichen wechselt (aus −3 wird +3).</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-1c"></div>
+          <div class="solution-box" id="sol-1c">
+            <h4>Ausführliche Lösung zu 1c</h4>
+            <p><strong>Spiegelung an der x-Achse:</strong> P(2 | 4) → <strong>P<sub>x</sub>(2 | −4)</strong> (x bleibt 2, y wechselt Vorzeichen auf −4).</p>
+            <p><strong>Spiegelung an der y-Achse:</strong> Q(−3 | −1) → <strong>Q<sub>y</sub>(3 | −1)</strong> (x wechselt Vorzeichen auf 3, y bleibt −1).</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1c" viewBox="0 0 360 360" width="360" height="360" aria-label="Koordinatensystem mit P und Q"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('start')">← Zurück zur Startseite</button>
+      <button type="button" class="btn btn-primary" id="btn-s1-next" onclick="goToView('s2')" disabled>Weiter zu Station 2 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== STATION 2 ==================== -->
+  <section id="view-s2" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Station 2: Schrägbilder und besondere Vierecke</h1>
+      <span class="code-pill-badge" id="s2-code-badge">Code-Ziffer 2: noch gesperrt</span>
+    </div>
+
+    <div class="story-callout">
+      <strong>Hangar-Kontext:</strong> Für die Lastverteilung am Hangar-Tor prüfen die Wichtel die Baupläne der Geschenke-Kisten und die Sicherheitsfenster im Stahltor.
+    </div>
+
+    <!-- 2a -->
+    <div class="card" id="card-2a">
+      <h2 class="task-heading">Aufgabe 2a: Korrektes Schrägbild erkennen</h2>
+      <p>Welches der vier Schrägbilder eines Quaders ist vollständig nach den mathematischen Zeichenregeln gezeichnet? Klicke die richtige Darstellung an.</p>
+      <div class="choice-grid-4" id="s2a-choices">
+        <button type="button" class="choice-card" id="choice-2a-1" onclick="select2a(1)">
+          <strong>Bild A</strong>
+          <svg viewBox="0 0 200 150" width="200" height="150" aria-label="Schrägbild A">
+            <rect x="40" y="55" width="90" height="60" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <rect x="70" y="25" width="90" height="60" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="40" y1="55" x2="70" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="55" x2="160" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="115" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="40" y1="115" x2="70" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+          </svg>
+        </button>
+        <button type="button" class="choice-card" id="choice-2a-2" onclick="select2a(2)">
+          <strong>Bild B</strong>
+          <svg viewBox="0 0 200 150" width="200" height="150" aria-label="Schrägbild B">
+            <rect x="40" y="55" width="90" height="60" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="40" y1="55" x2="70" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="55" x2="160" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="115" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="70" y1="25" x2="160" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="160" y1="25" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="70" y1="25" x2="70" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+            <line x1="40" y1="115" x2="70" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+            <line x1="70" y1="85" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+          </svg>
+        </button>
+        <button type="button" class="choice-card" id="choice-2a-3" onclick="select2a(3)">
+          <strong>Bild C</strong>
+          <svg viewBox="0 0 200 150" width="200" height="150" aria-label="Schrägbild C">
+            <rect x="40" y="55" width="90" height="60" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="40" y1="55" x2="80" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="55" x2="155" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="115" x2="155" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="80" y1="25" x2="155" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="155" y1="25" x2="155" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="80" y1="25" x2="80" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+            <line x1="40" y1="115" x2="80" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+            <line x1="80" y1="85" x2="155" y2="85" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="5 4"/>
+          </svg>
+        </button>
+        <button type="button" class="choice-card" id="choice-2a-4" onclick="select2a(4)">
+          <strong>Bild D</strong>
+          <svg viewBox="0 0 200 150" width="200" height="150" aria-label="Schrägbild D">
+            <rect x="40" y="55" width="90" height="60" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="40" y1="55" x2="70" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="55" x2="160" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="130" y1="115" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="70" y1="25" x2="160" y2="25" stroke="var(--ink-black)" stroke-width="2"/>
+            <line x1="160" y1="25" x2="160" y2="85" stroke="var(--ink-black)" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="check2a()">Auswahl prüfen</button>
+
+      <div class="tips-box">
+        <div class="tips-header">
+          <p class="tips-title">Wichtel-Tipps zu 2a (Schrägbild-Zeichenregeln)</p>
+          <div class="tip-buttons">
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-2a-1', this)">Tipp 1</button>
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-2a-2', this)">Tipp 2</button>
+          </div>
+        </div>
+        <div class="tip-content" id="tip-2a-1">
+          <p>Regeln für das Schrägbild: (1) Strecken parallel zur Zeichenebene werden in wahrer Länge und parallel gezeichnet. (2) Strecken nach hinten werden im Winkel von 45° und auf die Hälfte verkürzt gezeichnet. (3) Zueinander parallele Kanten bleiben auch im Schrägbild parallel.</p>
+        </div>
+        <div class="tip-content" id="tip-2a-2">
+          <p>Verdeckte Kanten, die man von vorn nicht sieht, dürfen weder weggelassen noch durchgezogen werden — sie werden immer gestrichelt gezeichnet!</p>
+        </div>
+      </div>
+      <div class="feedback-banner" id="fb-2a"></div>
+      <div class="solution-box" id="sol-2a">
+        <h4>Ausführliche Lösung zu 2a</h4>
+        <p><strong>Bild B</strong> ist korrekt: Alle parallelen Kanten sind parallel, die Tiefenkanten verlaufen unter 45° nach hinten rechts, und genau die drei nicht sichtbaren Kanten hinten links/unten sind gestrichelt eingezeichnet. Bei Bild A sind verdeckte Kanten durchgezogen, bei Bild C laufen die Tiefenkanten nicht parallel, bei Bild D fehlen die verdeckten Kanten.</p>
+      </div>
+    </div>
+
+    <!-- 2b -->
+    <div class="card" id="card-2b">
+      <h2 class="task-heading">Aufgabe 2b: Quadermaße aus Schrägbild bestimmen</h2>
+      <div class="two-col">
+        <div>
+          <p>Bestimme anhand des abgebildeten Schrägbilds auf Kästchenpapier die tatsächliche Länge, Breite und Höhe der Geschenke-Kiste in Zentimetern.</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s2b-l">Länge (in cm)</label>
+              <input class="math-input" id="s2b-l" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s2b-b">Breite (in cm)</label>
+              <input class="math-input" id="s2b-b" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s2b-h">Höhe (in cm)</label>
+              <input class="math-input" id="s2b-h" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check2b()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 2b</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-2b-1', this)">Tipp 1 (Kästchen-Maßstab &amp; Skizze)</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-2b-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-2b-1">
+              <p>Auf Karopapier gilt: 2 waagrechte bzw. senkrechte Kästchen entsprechen 1 cm in wahrer Länge. Für nach hinten verlaufende Kanten gilt: 1 Kästchendiagonale entspricht 2 waagrechten Kästchen bzw. 1 cm der tatsächlichen Breite (wegen der Verkürzung im Schrägbild).</p>
+              <div class="svg-wrap" style="margin-top:var(--space-sm);">
+                <svg viewBox="0 0 240 140" width="220" height="128" aria-label="Beschriftete Quader-Skizze">
+                  <rect x="35" y="45" width="110" height="65" fill="none" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="35" y1="45" x2="70" y2="15" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="145" y1="45" x2="180" y2="15" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="145" y1="110" x2="180" y2="80" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="70" y1="15" x2="180" y2="15" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="180" y1="15" x2="180" y2="80" stroke="var(--primary)" stroke-width="2"/>
+                  <line x1="70" y1="15" x2="70" y2="80" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="35" y1="110" x2="70" y2="80" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="70" y1="80" x2="180" y2="80" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <text x="90" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">Länge</text>
+                  <text x="176" y="104" font-size="13" font-weight="700" fill="var(--christmas-red)">Breite</text>
+                  <text x="18" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--tertiary)">Höhe</text>
+                </svg>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-2b-2">
+              <p>Zähle die Kästchen genau ab: Vordere waagrechte Kante = 10 Kästchen, senkrechte Kante = 6 Kästchen, schräge Tiefenkante = 4 Kästchendiagonalen.</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-2b"></div>
+          <div class="solution-box" id="sol-2b">
+            <h4>Ausführliche Lösung zu 2b</h4>
+            <p><strong>Länge:</strong> 10 waagrechte Kästchen : 2 = <strong>5 cm</strong>.</p>
+            <p><strong>Breite (Tiefe):</strong> 4 Kästchendiagonalen = <strong>4 cm</strong>.</p>
+            <p><strong>Höhe:</strong> 6 senkrechte Kästchen : 2 = <strong>3 cm</strong>.</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-2b" viewBox="0 0 360 260" width="360" height="260" aria-label="Schrägbild eines Quaders auf Kästchenpapier"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2c -->
+    <div class="card" id="card-2c">
+      <h2 class="task-heading">Aufgabe 2c: Aussagen besonderen Vierecken zuordnen</h2>
+      <p>Ordne jeder geometrischen Eigenschaft das passende besondere Viereck zu.</p>
+      <div class="match-row">
+        <label for="s2c-1"><strong>1.</strong> Alle vier Seiten sind gleich lang, benachbarte Seiten stehen aber nicht zwingend senkrecht aufeinander.</label>
+        <select class="math-select" id="s2c-1">
+          <option value="">Bitte wählen …</option>
+          <option value="Raute">Raute (Rhombus)</option>
+          <option value="Rechteck">Rechteck</option>
+          <option value="Trapez">Trapez</option>
+          <option value="Drachenviereck">Drachenviereck</option>
+        </select>
+      </div>
+      <div class="match-row">
+        <label for="s2c-2"><strong>2.</strong> Mindestens zwei gegenüberliegende Seiten sind parallel zueinander.</label>
+        <select class="math-select" id="s2c-2">
+          <option value="">Bitte wählen …</option>
+          <option value="Raute">Raute (Rhombus)</option>
+          <option value="Rechteck">Rechteck</option>
+          <option value="Trapez">Trapez</option>
+          <option value="Drachenviereck">Drachenviereck</option>
+        </select>
+      </div>
+      <div class="match-row">
+        <label for="s2c-3"><strong>3.</strong> Alle vier Innenwinkel betragen 90°, gegenüberliegende Seiten sind gleich lang.</label>
+        <select class="math-select" id="s2c-3">
+          <option value="">Bitte wählen …</option>
+          <option value="Raute">Raute (Rhombus)</option>
+          <option value="Rechteck">Rechteck</option>
+          <option value="Trapez">Trapez</option>
+          <option value="Drachenviereck">Drachenviereck</option>
+        </select>
+      </div>
+      <div class="match-row">
+        <label for="s2c-4"><strong>4.</strong> Die Diagonalen stehen senkrecht aufeinander und genau eine Diagonale wird von der anderen halbiert.</label>
+        <select class="math-select" id="s2c-4">
+          <option value="">Bitte wählen …</option>
+          <option value="Raute">Raute (Rhombus)</option>
+          <option value="Rechteck">Rechteck</option>
+          <option value="Trapez">Trapez</option>
+          <option value="Drachenviereck">Drachenviereck</option>
+        </select>
+      </div>
+      <div style="margin-top:var(--space-md);">
+        <button type="button" class="btn btn-primary" onclick="check2c()">Zuordnung prüfen</button>
+      </div>
+
+      <div class="tips-box">
+        <div class="tips-header">
+          <p class="tips-title">Wichtel-Tipps zu 2c</p>
+          <div class="tip-buttons">
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-2c-1', this)">Tipp 1</button>
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-2c-2', this)">Tipp 2</button>
+          </div>
+        </div>
+        <div class="tip-content" id="tip-2c-1">
+          <p>Unterscheide zwischen Seitenlängen und Winkeln: Ein „verschobenes Quadrat“ mit vier gleich langen Seiten heißt Raute; hat es vier rechte Winkel, ohne dass alle Seiten gleich lang sein müssen, ist es ein Rechteck.</p>
+        </div>
+        <div class="tip-content" id="tip-2c-2">
+          <p>Bei einem Drachenviereck sind zwei Paare benachbarter Seiten gleich lang — dadurch schneiden sich die Diagonalen im 90°-Winkel und die Symmetrieachse halbiert die Querdiagonale.</p>
+        </div>
+      </div>
+
+      <div class="feedback-banner" id="fb-2c"></div>
+      <div class="solution-box" id="sol-2c">
+        <h4>Ausführliche Lösung zu 2c (mit Skizzen)</h4>
+        <p><strong>1 → Raute</strong> | <strong>2 → Trapez</strong> | <strong>3 → Rechteck</strong> | <strong>4 → Drachenviereck</strong></p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:var(--space-sm); margin-top:var(--space-sm);">
+          <div class="svg-wrap">
+            <svg viewBox="0 0 120 85" width="120" height="85" aria-label="Skizze Raute">
+              <polygon points="30,65 80,65 98,20 48,20" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="60" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-black)">Raute (4 gl. Seiten)</text>
+            </svg>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 120 85" width="120" height="85" aria-label="Skizze Trapez">
+              <polygon points="15,65 105,65 85,20 35,20" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="60" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-black)">Trapez (2 Seiten ∥)</text>
+            </svg>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 120 85" width="120" height="85" aria-label="Skizze Rechteck">
+              <rect x="20" y="20" width="80" height="45" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <path d="M20 57 h8 v8" fill="none" stroke="var(--ink-black)" stroke-width="1.5"/>
+              <text x="60" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-black)">Rechteck (4 × 90°)</text>
+            </svg>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 120 85" width="120" height="85" aria-label="Skizze Drachenviereck">
+              <polygon points="60,10 92,34 60,68 28,34" fill="var(--christmas-red-soft)" stroke="var(--christmas-red)" stroke-width="2"/>
+              <line x1="60" y1="10" x2="60" y2="68" stroke="var(--ink-black)" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="28" y1="34" x2="92" y2="34" stroke="var(--ink-black)" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="60" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-black)">Drachenviereck</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('s1')">← Zurück zu Station 1</button>
+      <button type="button" class="btn btn-primary" id="btn-s2-next" onclick="goToView('s3')" disabled>Weiter zu Station 3 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== STATION 3 ==================== -->
+  <section id="view-s3" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Station 3: Satz des Pythagoras</h1>
+      <span class="code-pill-badge" id="s3-code-badge">Code-Ziffer 3: noch gesperrt</span>
+    </div>
+
+    <div class="story-callout">
+      <strong>Hangar-Kontext:</strong> Die Zugseile des Hangar-Tors und die Laser-Abstandsmessung auf dem Landefeld müssen exakt berechnet werden, damit das schwere Tor sich heben lässt.
+    </div>
+
+    <!-- 3a -->
+    <div class="card" id="card-3a">
+      <h2 class="task-heading">Aufgabe 3a: Seillänge am Stützpfeiler berechnen</h2>
+      <div class="two-col">
+        <div>
+          <p>Berechne die Länge der gespannten Zugstrebe <strong>c</strong> in Metern (auf eine Nachkommastelle genau).</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s3a-c">Länge c (in m)</label>
+              <input class="math-input" id="s3a-c" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check3a()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 3a</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3a-1', this)">Tipp 1 (Satz des Pythagoras)</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3a-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-3a-1">
+              <p>In jedem rechtwinkligen Dreieck gilt der Satz des Pythagoras: <strong>a² + b² = c²</strong>. Dabei sind a und b die beiden Katheten am rechten Winkel und c die längste Seite gegenüber dem rechten Winkel (Hypotenuse).</p>
+              <div class="svg-wrap" style="margin-top:var(--space-sm);">
+                <svg viewBox="0 0 220 130" width="210" height="124" aria-label="Rechtwinkliges Dreieck Skizze">
+                  <polygon points="35,105 185,105 35,25" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.2"/>
+                  <path d="M35 90 h15 v15" fill="none" stroke="var(--ink-black)" stroke-width="1.5"/>
+                  <circle cx="42" cy="98" r="1.8" fill="var(--ink-black)"/>
+                  <text x="20" y="68" font-size="13" font-weight="700" fill="var(--ink-black)">a</text>
+                  <text x="110" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">b</text>
+                  <text x="120" y="56" font-size="13" font-weight="700" fill="var(--christmas-red)">c (Hypotenuse)</text>
+                </svg>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-3a-2">
+              <p>Setze a = 4,5 und b = 6,0 ein: c² = 4,5² + 6,0² = 20,25 + 36,00 = 56,25. Ziehe anschließend die Quadratwurzel!</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-3a"></div>
+          <div class="solution-box" id="sol-3a">
+            <h4>Ausführliche Lösung zu 3a</h4>
+            <p>Gegeben: Katheten a = 4,5 m und b = 6,0 m. Gesucht: Hypotenuse c.</p>
+            <p>c² = a² + b² = 4,5² + 6,0² = 20,25 + 36 = 56,25 ⇒ c = √56,25 = <strong>7,5 m</strong>.</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 320 210" width="320" height="210" aria-label="Rechtwinkliges Dreieck 3a">
+            <polygon points="55,175 265,175 55,45" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2.5"/>
+            <path d="M55 153 h22 v22" fill="none" stroke="var(--ink-black)" stroke-width="2"/>
+            <circle cx="65" cy="164" r="2.2" fill="var(--ink-black)"/>
+            <text x="30" y="114" font-size="14" font-weight="700" fill="var(--ink-black)">4,5 m</text>
+            <text x="160" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink-black)">6,0 m</text>
+            <text x="172" y="98" font-size="15" font-weight="700" fill="var(--christmas-red)">c = ?</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3b -->
+    <div class="card" id="card-3b">
+      <h2 class="task-heading">Aufgabe 3b: Abstand d zweier Punkte im Koordinatensystem</h2>
+      <div class="two-col">
+        <div>
+          <p>Berechne den Abstand <strong>d</strong> zwischen den Punkten <strong>A(−2 | −1)</strong> und <strong>B(4 | 3)</strong> im Koordinatensystem (auf eine Nachkommastelle gerundet).</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s3b-dx">Δx</label>
+              <input class="math-input" id="s3b-dx" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s3b-dy">Δy</label>
+              <input class="math-input" id="s3b-dy" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="s3b-d">Abstand d</label>
+              <input class="math-input" id="s3b-d" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check3b()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 3b</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3b-1', this)">Tipp 1 (Reihenfolge der Schritte)</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3b-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-3b-1">
+              <p>Vorgehen in 3 Schritten: (1) Denke dir ein Steigungsdreieck von A nach B und bestimme zuerst die waagrechte Änderung Δx = x<sub>B</sub> − x<sub>A</sub>. (2) Bestimme die senkrechte Änderung Δy = y<sub>B</sub> − y<sub>A</sub>. (3) Berechne die Hypotenuse d mit d = √((Δx)² + (Δy)²).</p>
+            </div>
+            <div class="tip-content" id="tip-3b-2">
+              <p>Rechnung für die Katheten: Δx = 4 − (−2) = 6 und Δy = 3 − (−1) = 4. Setze diese beiden Zahlen in den Satz des Pythagoras ein.</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-3b"></div>
+          <div class="solution-box" id="sol-3b">
+            <h4>Ausführliche Lösung zu 3b</h4>
+            <p>1. Waagrechter Abstand: Δx = 4 − (−2) = <strong>6</strong>.</p>
+            <p>2. Senkrechter Abstand: Δy = 3 − (−1) = <strong>4</strong>.</p>
+            <p>3. Satz des Pythagoras im Steigungsdreieck: d = √(6² + 4²) = √(36 + 16) = √52 ≈ <strong>7,2</strong> (7,21).</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-3b" viewBox="0 0 360 280" width="360" height="280" aria-label="Abstand d zwischen A und B"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3c -->
+    <div class="card" id="card-3c">
+      <h2 class="task-heading">Aufgabe 3c: Zusammengesetzte Figur</h2>
+      <div class="two-col">
+        <div>
+          <p>Berechne die Länge der gesuchten Strecke <strong>x</strong> in Zentimetern.</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="s3c-x">Strecke x (in cm)</label>
+              <input class="math-input" id="s3c-x" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="check3c()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipps zu 3c</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3c-1', this)">Tipp 1 (Hilfsschritte)</button>
+                <button type="button" class="tip-btn" onclick="toggleTip('tip-3c-2', this)">Tipp 2</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-3c-1">
+              <p>Für x brauchst du die gemeinsame Trennlinie y der beiden rechtwinkligen Dreiecke. Berechne im ersten Schritt die gemeinsame Strecke y im unteren/linken Dreieck mit den bekannten Katheten 6,0 cm und 8,0 cm.</p>
+            </div>
+            <div class="tip-content" id="tip-3c-2">
+              <p>Im zweiten Schritt liegt im oberen/rechten rechtwinkligen Dreieck der rechte Winkel zwischen y und der 7,5 cm langen Kathete. Damit ist x die Hypotenuse: x = √(y² + 7,5²).</p>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-3c"></div>
+          <div class="solution-box" id="sol-3c">
+            <h4>Ausführliche Lösung zu 3c</h4>
+            <p><strong>Schritt 1 (gemeinsame Strecke y):</strong> y² = 6,0² + 8,0² = 36 + 64 = 100 ⇒ y = <strong>10,0 cm</strong>.</p>
+            <p><strong>Schritt 2 (gesuchte Hypotenuse x):</strong> x² = y² + 7,5² = 10,0² + 7,5² = 100 + 56,25 = 156,25 ⇒ x = √156,25 = <strong>12,5 cm</strong>.</p>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 340 230" width="340" height="230" aria-label="Zusammengesetzte Figur aus zwei rechtwinkligen Dreiecken">
+            <polygon points="40,185 200,185 40,65" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.2"/>
+            <polygon points="40,65 200,185 290,65" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2.2"/>
+            <path d="M40 169 h16 v16" fill="none" stroke="var(--ink-black)" stroke-width="1.8"/>
+            <circle cx="48" cy="177" r="2" fill="var(--ink-black)"/>
+            <path d="M189 177 L198 165 L209 173" fill="none" stroke="var(--ink-black)" stroke-width="1.8"/>
+            <text x="120" y="205" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">8,0 cm</text>
+            <text x="20" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">6,0 cm</text>
+            <text x="108" y="138" font-size="13" font-weight="700" fill="var(--primary)">y</text>
+            <text x="260" y="135" font-size="13" font-weight="700" fill="var(--ink-black)">7,5 cm</text>
+            <text x="165" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="var(--christmas-red)">x = ?</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('s2')">← Zurück zu Station 2</button>
+      <button type="button" class="btn btn-primary" id="btn-s3-next" onclick="goToView('s4')" disabled>Weiter zu Station 4 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== STATION 4 ==================== -->
+  <section id="view-s4" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Station 4: Lineare Gleichungssysteme mit drei Gleichungen</h1>
+      <span class="code-pill-badge" id="s4-code-badge">Code-Ziffer 4: noch gesperrt</span>
+    </div>
+
+    <div class="story-callout">
+      <strong>Hangar-Kontext:</strong> Die drei Hauptschaltkreise der Hangar-Heizung und Torhydraulik hängen voneinander ab. Nur wenn alle drei Gleichungen gleichzeitig erfüllt sind, gibt das System die letzte Code-Ziffer frei.
+    </div>
+
+    <!-- 4a -->
+    <div class="card" id="card-4a">
+      <h2 class="task-heading">Aufgabe 4a: Lösungspaar für drei Gleichungen prüfen</h2>
+      <p>Überprüfe, ob das Zahlenpaar <strong>(x | y) = (3 | −1)</strong> eine Lösung des folgenden linearen Gleichungssystems ist:</p>
+      <div class="lgs-block">
+        (I)&nbsp;&nbsp; 2x + y = 5<br>
+        (II)&nbsp; x − 3y = 6<br>
+        (III) 4x + 2y = 12
+      </div>
+      <div class="input-grid">
+        <div class="field-group">
+          <label class="field-label" for="s4a-ans">Ist (3 | −1) Lösung des gesamten LGS?</label>
+          <select class="math-select" id="s4a-ans">
+            <option value="">Bitte wählen …</option>
+            <option value="ja">Ja, alle drei Gleichungen sind erfüllt.</option>
+            <option value="nein">Nein, mindestens eine Gleichung ist nicht erfüllt.</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="s4a-which">Welche Gleichung stimmt nicht?</label>
+          <select class="math-select" id="s4a-which">
+            <option value="">Bitte wählen …</option>
+            <option value="keine">Keine (alle stimmen)</option>
+            <option value="I">Gleichung (I)</option>
+            <option value="II">Gleichung (II)</option>
+            <option value="III">Gleichung (III)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="check4a()">Prüfen</button>
+      </div>
+      <div class="tips-box">
+        <div class="tips-header">
+          <p class="tips-title">Wichtel-Tipps zu 4a</p>
+          <div class="tip-buttons">
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4a-1', this)">Tipp 1</button>
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4a-2', this)">Tipp 2</button>
+          </div>
+        </div>
+        <div class="tip-content" id="tip-4a-1">
+          <p>Setze x = 3 und y = −1 nacheinander in jede der drei Gleichungen ein. Ein Zahlenpaar ist nur dann Lösung des LGS, wenn es alle drei Gleichungen wahr macht.</p>
+        </div>
+        <div class="tip-content" id="tip-4a-2">
+          <p>Rechne bei Gleichung (III) nach: 4 · 3 + 2 · (−1) = 12 − 2 = 10. Vergleiche mit der rechten Seite 12.</p>
+        </div>
+      </div>
+      <div class="feedback-banner" id="fb-4a"></div>
+      <div class="solution-box" id="sol-4a">
+        <h4>Ausführliche Lösung zu 4a</h4>
+        <p>(I): 2 · 3 + (−1) = 6 − 1 = 5 (wahr). (II): 3 − 3 · (−1) = 3 + 3 = 6 (wahr). (III): 4 · 3 + 2 · (−1) = 10 ≠ 12 (falsch).</p>
+        <p>Da Gleichung (III) nicht erfüllt ist, ist (3 | −1) <strong>keine Lösung</strong> des Gleichungssystems.</p>
+      </div>
+    </div>
+
+    <!-- 4b -->
+    <div class="card" id="card-4b">
+      <h2 class="task-heading">Aufgabe 4b: Lösungsmenge eines LGS mit 3 Gleichungen bestimmen</h2>
+      <p>Bestimme die eindeutige Lösung (x | y) des linearen Gleichungssystems:</p>
+      <div class="lgs-block">
+        (I)&nbsp;&nbsp; y = 2x − 1<br>
+        (II)&nbsp; 3x + 2y = 12<br>
+        (III) 4x − y = 5
+      </div>
+      <div class="input-grid">
+        <div class="field-group">
+          <label class="field-label" for="s4b-x">x-Wert der Lösung</label>
+          <input class="math-input" id="s4b-x" type="text" inputmode="decimal">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="s4b-y">y-Wert der Lösung</label>
+          <input class="math-input" id="s4b-y" type="text" inputmode="decimal">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="check4b()">Prüfen</button>
+      </div>
+      <div class="tips-box">
+        <div class="tips-header">
+          <p class="tips-title">Wichtel-Tipps zu 4b</p>
+          <div class="tip-buttons">
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4b-1', this)">Tipp 1</button>
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4b-2', this)">Tipp 2 (Einsetzungsverfahren)</button>
+          </div>
+        </div>
+        <div class="tip-content" id="tip-4b-1">
+          <p>Gleichung (I) ist bereits nach y aufgelöst. Nutze zuerst die Gleichungen (I) und (II), um x und y zu berechnen, und mache danach die Probe in Gleichung (III).</p>
+        </div>
+        <div class="tip-content" id="tip-4b-2">
+          <p><strong>Einsetzungsverfahren:</strong> Setze y = 2x − 1 aus (I) in (II) ein: 3x + 2·(2x − 1) = 12. Löse die Klammer auf, fasse zusammen (7x − 2 = 12) und berechne x. Setze x anschließend wieder in (I) ein, um y zu erhalten, und überprüfe das Paar in (III).</p>
+        </div>
+      </div>
+      <div class="feedback-banner" id="fb-4b"></div>
+      <div class="solution-box" id="sol-4b">
+        <h4>Ausführliche Lösung zu 4b (Einsetzungsverfahren)</h4>
+        <p><strong>1. Einsetzen von (I) in (II):</strong> 3x + 2·(2x − 1) = 12 ⇒ 3x + 4x − 2 = 12 ⇒ 7x = 14 ⇒ <strong>x = 2</strong>.</p>
+        <p><strong>2. Einsetzen in (I):</strong> y = 2 · 2 − 1 = <strong>3</strong>.</p>
+        <p><strong>3. Probe in (III):</strong> 4 · 2 − 3 = 8 − 3 = 5 (wahr!). Damit ist <strong>L = {(2 | 3)}</strong>.</p>
+      </div>
+    </div>
+
+    <!-- 4c -->
+    <div class="card" id="card-4c">
+      <h2 class="task-heading">Aufgabe 4c: Unlösbares LGS erkennen</h2>
+      <p>Untersuche das folgende Gleichungssystem auf seine Lösungsmenge:</p>
+      <div class="lgs-block">
+        (I)&nbsp;&nbsp; x = y + 2<br>
+        (II)&nbsp; 2x + y = 7<br>
+        (III) x − y = 5
+      </div>
+      <div class="input-grid">
+        <div class="field-group">
+          <label class="field-label" for="s4c-ans">Welche Aussage über die Lösungsmenge trifft zu?</label>
+          <select class="math-select" id="s4c-ans">
+            <option value="">Bitte wählen …</option>
+            <option value="eindeutig">Es gibt genau eine Lösung L = {(3 | 1)}.</option>
+            <option value="unendlich">Es gibt unendlich viele Lösungen.</option>
+            <option value="leer">Das LGS ist unlösbar: L = { } (leere Menge).</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="check4c()">Prüfen</button>
+      </div>
+      <div class="tips-box">
+        <div class="tips-header">
+          <p class="tips-title">Wichtel-Tipps zu 4c</p>
+          <div class="tip-buttons">
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4c-1', this)">Tipp 1</button>
+            <button type="button" class="tip-btn" onclick="toggleTip('tip-4c-2', this)">Tipp 2 (Einsetzungsverfahren)</button>
+          </div>
+        </div>
+        <div class="tip-content" id="tip-4c-1">
+          <p>Löse zuerst das System aus (I) und (II). Vergiss nicht, die gefundene Lösung unbedingt in die dritte Gleichung (III) einzusetzen!</p>
+        </div>
+        <div class="tip-content" id="tip-4c-2">
+          <p><strong>Einsetzungsverfahren:</strong> Setze x = y + 2 aus (I) in (II) ein: 2·(y + 2) + y = 7 ⇒ 3y + 4 = 7 ⇒ y = 1 und x = 3. Setze jetzt x = 3 und y = 1 in Gleichung (III) ein und prüfe, ob eine wahre Aussage entsteht.</p>
+        </div>
+      </div>
+      <div class="feedback-banner" id="fb-4c"></div>
+      <div class="solution-box" id="sol-4c">
+        <h4>Ausführliche Lösung zu 4c (Einsetzungsverfahren)</h4>
+        <p><strong>1. Einsetzen von (I) in (II):</strong> 2·(y + 2) + y = 7 ⇒ 2y + 4 + y = 7 ⇒ 3y = 3 ⇒ y = 1. Mit (I) folgt x = 1 + 2 = 3.</p>
+        <p><strong>2. Probe in (III):</strong> 3 − 1 = 2 ≠ 5. Es entsteht ein Widerspruch! Kein Zahlenpaar erfüllt alle drei Gleichungen gleichzeitig. Daher ist das System unlösbar: <strong>L = { }</strong>.</p>
+      </div>
+    </div>
+
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('s3')">← Zurück zu Station 3</button>
+      <button type="button" class="btn btn-red" id="btn-s4-next" onclick="goToView('lock')" disabled>Zum Hangar-Schloss →</button>
+    </div>
+  </section>
+
+  <!-- ==================== CODE-EINGABE HANGAR-SCHLOSS ==================== -->
+  <section id="view-lock" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Hangar-Sicherheitsschloss öffnen</h1>
+    </div>
+    <div class="card" style="text-align:center;">
+      <p>Ihr habt alle vier Sicherheitsstationen gemeistert! Gebt jetzt euren gesammelten 4-stelligen Code in das Hangar-Schloss ein, um die Tore für den Weihnachtsschlitten zu entriegeln.</p>
+      <div class="card-loam" style="display:inline-block; margin:var(--space-sm) auto;">
+        <strong>Gesammelte Ziffern:</strong>
+        <span id="lock-hints-summary" style="font-family:var(--font-label); margin-left:var(--space-sm);"></span>
+      </div>
+      <div class="padlock-inputs">
+        <div class="field-group">
+          <label class="field-label" for="code-d1">Ziffer 1</label>
+          <input class="code-digit-box" id="code-d1" type="text" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="code-d2">Ziffer 2</label>
+          <input class="code-digit-box" id="code-d2" type="text" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="code-d3">Ziffer 3</label>
+          <input class="code-digit-box" id="code-d3" type="text" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="code-d4">Ziffer 4</label>
+          <input class="code-digit-box" id="code-d4" type="text" maxlength="1" inputmode="numeric">
+        </div>
+      </div>
+      <button type="button" class="btn btn-red" onclick="unlockHangar()">Hangar jetzt entriegeln!</button>
+      <div class="feedback-banner" id="fb-lock" style="max-width:480px; margin:var(--space-md) auto 0 auto;"></div>
+    </div>
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('s4')">← Zurück zu Station 4</button>
+    </div>
+  </section>
+
+  <!-- ==================== GLÜCKWUNSCH-SEITE ==================== -->
+  <section id="view-win" class="room-view">
+    <div class="festive-hero">
+      <div class="snow-layer" aria-hidden="true">
+        <span class="snowflake" style="left:10%; animation-delay:0.2s;">❄</span>
+        <span class="snowflake" style="left:28%; animation-delay:1.4s;">✦</span>
+        <span class="snowflake" style="left:45%; animation-delay:0.7s;">❄</span>
+        <span class="snowflake" style="left:64%; animation-delay:2.1s;">✦</span>
+        <span class="snowflake" style="left:82%; animation-delay:1.0s;">❄</span>
+      </div>
+      <div class="festive-hero-grid">
+        <div>
+          <h1>Geschafft! Der Hangar ist offen!</h1>
+          <p>Mit einem satten Klicken springt das Sicherheitsschloss auf! Die schweren Hangar-Tore fahren auseinander, die Rentiere scharren mit den Hufen und der Weihnachtsschlitten gleitet hinaus in die verschneite Sternennacht. Die Bescherung ist gerettet!</p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); margin-top:var(--space-lg);">
+            <button type="button" class="btn btn-gold" onclick="goToView('bonus')">★ Freiwilliger Bonus-Raum (Profi-Challenge) →</button>
+            <button type="button" class="btn btn-secondary" onclick="goToView('start')">Zurück zur Startseite</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center;">
+          <svg viewBox="0 0 320 200" width="320" height="200" aria-hidden="true">
+            <rect x="20" y="20" width="280" height="160" rx="14" fill="var(--surface-paper)" stroke="var(--tertiary-bright)" stroke-width="3"/>
+            <circle cx="255" cy="55" r="18" fill="var(--tertiary-container)"/>
+            <path d="M20 150 Q160 130 300 150 L300 180 L20 180 Z" fill="var(--primary-container)"/>
+            <path d="M85 112 Q120 130 185 124 Q212 120 222 104" fill="none" stroke="var(--tertiary-bright)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M98 86 L180 86 L195 108 L106 108 Z" fill="var(--christmas-red)" stroke="var(--tertiary-bright)" stroke-width="2"/>
+            <rect x="115" y="68" width="18" height="18" rx="2" fill="var(--primary)" stroke="var(--tertiary-bright)" stroke-width="1.5"/>
+            <rect x="139" y="64" width="22" height="22" rx="2" fill="var(--tertiary-bright)" stroke="var(--surface-paper)" stroke-width="1.5"/>
+            <text x="65" y="55" font-size="18" fill="var(--tertiary-bright)">✦</text>
+            <text x="190" y="45" font-size="14" fill="var(--tertiary-bright)">✦</text>
+            <text x="125" y="42" font-size="12" fill="var(--tertiary)">✦</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="task-heading">Check-in geschafft — bereit für das 3D-Raumkapitel!</h2>
+      <p>Ihr habt alle Grundlagen aus dem Check-in (Koordinatensystem, Schrägbilder und besondere Vierecke, Satz des Pythagoras sowie lineare Gleichungssysteme mit drei Gleichungen) erfolgreich gemeistert. Wenn noch Zeit bleibt, wartet im <strong>Bonus-Raum</strong> eine spannende räumliche Pythagoras-Aufgabe auf euch!</p>
+    </div>
+  </section>
+
+  <!-- ==================== BONUS-RAUM ==================== -->
+  <section id="view-bonus" class="room-view">
+    <div class="station-header-bar">
+      <h1 class="station-title">Bonus-Raum: Goldene Leucht-Girlande am Wichtel-Turm</h1>
+      <span class="code-pill-badge is-unlocked" id="bonus-status-badge">Freiwillige 3D-Challenge</span>
+    </div>
+
+    <div class="story-callout">
+      <strong>Festliches Finale:</strong> Zur Feier der geglückten Schlittenfahrt wollen die Wichtel am Modell ihres Wichtel-Turms (einem Würfel mit aufgesetzter gerader quadratischer Pyramide) eine goldene Leucht-Girlande spannen — direkt von der Pyramidenspitze bis hinunter zur vorderen unteren Würfelecke.
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h2 class="task-heading">3D-Modell des Wichtel-Turms</h2>
+          <p>Blende die gesuchten Hilfsstrecken direkt im Schrägbild schrittweise ein:</p>
+          <div class="layer-btn-row">
+            <button type="button" class="layer-btn is-active" id="b-layer-0" onclick="setBonusLayer(0)">Nur Maße</button>
+            <button type="button" class="layer-btn" id="b-layer-1" onclick="setBonusLayer(1)">1. d</button>
+            <button type="button" class="layer-btn" id="b-layer-2" onclick="setBonusLayer(2)">2. d und h<sub>p</sub></button>
+            <button type="button" class="layer-btn" id="b-layer-3" onclick="setBonusLayer(3)">3. d, h<sub>p</sub> und g<sub>ges</sub></button>
+            <button type="button" class="layer-btn" id="b-layer-4" onclick="setBonusLayer(4)">4. Alle (inkl. x)</button>
+          </div>
+          <div class="svg-wrap">
+            <svg id="svg-bonus-3d" viewBox="0 0 380 410" width="380" height="410" aria-label="3D-Skizze Würfel mit aufgesetzter Pyramide"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- Step 1: d -->
+        <div class="card">
+          <h2 class="task-heading">Teil 1: Basisdiagonale d berechnen</h2>
+          <p>Berechne zunächst die Diagonale <strong>d</strong> der quadratischen Grundfläche (auf eine Nachkommastelle gerundet). Entnimm alle Maße direkt der 3D-Skizze.</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="b-d">Diagonale d (in cm)</label>
+              <input class="math-input" id="b-d" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkBonus1()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipp zu d</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleBonusTip('tip-b1', this, 1)">Hilfsdreieck 1 anzeigen</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-b1">
+              <p>Betrachte das quadratische Grundfeld des Würfels. Die beiden gleich langen Katheten messen jeweils 8,0 cm; die Diagonale d ist die Hypotenuse.</p>
+              <div class="svg-wrap" style="margin-top:var(--space-sm);">
+                <svg viewBox="0 0 210 175" width="200" height="166" aria-label="Hilfsdreieck 1">
+                  <polygon points="40,140 160,140 40,20" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2.2"/>
+                  <path d="M40 124 h16 v16" fill="none" stroke="var(--ink-black)" stroke-width="1.5"/>
+                  <circle cx="48" cy="132" r="1.8" fill="var(--ink-black)"/>
+                  <text x="100" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">8,0 cm</text>
+                  <text x="18" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-black)">8,0 cm</text>
+                  <text x="115" y="75" font-size="14" font-weight="700" fill="var(--data-4)">d</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-b1"></div>
+          <div class="solution-box" id="sol-b1">
+            <h4>Lösung zu Teil 1</h4>
+            <p>d = √(8,0² + 8,0²) = √128 ≈ <strong>11,3 cm</strong> (genauer: 11,31 cm).</p>
+          </div>
+        </div>
+
+        <!-- Step 2: hp and g_ges -->
+        <div class="card">
+          <h2 class="task-heading">Teil 2: Pyramidenhöhe h<sub>p</sub> und Gesamthöhe g<sub>ges</sub></h2>
+          <p>Berechne die Höhe <strong>h<sub>p</sub></strong> der aufgesetzten Pyramide sowie die Gesamthöhe <strong>g<sub>ges</sub></strong> des Turms (auf eine Nachkommastelle gerundet).</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="b-hp">h<sub>p</sub> (in cm)</label>
+              <input class="math-input" id="b-hp" type="text" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="b-g">g<sub>ges</sub> (in cm)</label>
+              <input class="math-input" id="b-g" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkBonus2()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipp zu h<sub>p</sub> und g<sub>ges</sub></p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleBonusTip('tip-b2', this, 2)">Hilfsdreieck 2 anzeigen</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-b2">
+              <p>Das Hilfsdreieck 2 reicht von der Mitte der Pyramiden-Grundfläche bis zur Ecke (halbe Diagonale d/2 ≈ 5,66 cm) und senkrecht hinauf zur Spitze (h<sub>p</sub>). Die Seitenkante 8,0 cm ist die Hypotenuse. Danach gilt g<sub>ges</sub> = 8,0 cm + h<sub>p</sub>.</p>
+              <div class="svg-wrap" style="margin-top:var(--space-sm);">
+                <svg viewBox="0 0 220 155" width="210" height="148" aria-label="Hilfsdreieck 2">
+                  <polygon points="45,125 141,125 45,29" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="2.2"/>
+                  <path d="M45 111 h14 v14" fill="none" stroke="var(--ink-black)" stroke-width="1.5"/>
+                  <circle cx="52" cy="118" r="1.8" fill="var(--ink-black)"/>
+                  <text x="93" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--data-4)">d/2 ≈ 5,66 cm</text>
+                  <text x="26" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="var(--tertiary)">hₚ</text>
+                  <text x="115" y="72" font-size="13" font-weight="700" fill="var(--ink-black)">8,0 cm</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-b2"></div>
+          <div class="solution-box" id="sol-b2">
+            <h4>Lösung zu Teil 2</h4>
+            <p>h<sub>p</sub> = √(8,0² − (d/2)²) = √(64 − 32) = √32 ≈ <strong>5,7 cm</strong> (genauer: 5,66 cm).</p>
+            <p>g<sub>ges</sub> = 8,0 cm + 5,66 cm ≈ <strong>13,7 cm</strong> (13,66 cm).</p>
+          </div>
+        </div>
+
+        <!-- Step 3: x -->
+        <div class="card">
+          <h2 class="task-heading">Teil 3: Länge der Leucht-Girlande x berechnen</h2>
+          <p>Berechne jetzt die Gesamtlänge <strong>x</strong> der goldenen Girlande von der Pyramidenspitze bis zur unteren Würfelecke (auf eine Nachkommastelle gerundet).</p>
+          <div class="input-grid">
+            <div class="field-group">
+              <label class="field-label" for="b-x">Strecke x (in cm)</label>
+              <input class="math-input" id="b-x" type="text" inputmode="decimal">
+            </div>
+            <button type="button" class="btn btn-red" onclick="checkBonus3()">Prüfen</button>
+          </div>
+          <div class="tips-box">
+            <div class="tips-header">
+              <p class="tips-title">Wichtel-Tipp zu x</p>
+              <div class="tip-buttons">
+                <button type="button" class="tip-btn" onclick="toggleBonusTip('tip-b3', this, 4)">Hilfsdreieck 3 anzeigen</button>
+              </div>
+            </div>
+            <div class="tip-content" id="tip-b3">
+              <p>Das senkrechte Hilfsdreieck 3 nutzt die Gesamthöhe g<sub>ges</sub> ≈ 13,66 cm (senkrechte Kathete) und die halbe Bodendiagonale d/2 ≈ 5,66 cm (waagrechte Kathete). Die Girlande x bildet die Hypotenuse.</p>
+              <div class="svg-wrap" style="margin-top:var(--space-sm);">
+                <svg viewBox="0 0 210 210" width="200" height="200" aria-label="Hilfsdreieck 3">
+                  <polygon points="55,180 121,180 55,21" fill="var(--christmas-red-soft)" stroke="var(--christmas-red)" stroke-width="2.2"/>
+                  <path d="M55 166 h14 v14" fill="none" stroke="var(--ink-black)" stroke-width="1.5"/>
+                  <circle cx="62" cy="173" r="1.8" fill="var(--ink-black)"/>
+                  <text x="88" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="var(--data-4)">d/2 ≈ 5,66 cm</text>
+                  <text x="28" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">g_ges</text>
+                  <text x="108" y="96" font-size="14" font-weight="700" fill="var(--christmas-red)">x</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="feedback-banner" id="fb-b3"></div>
+          <div class="solution-box" id="sol-b3">
+            <h4>Lösung zu Teil 3</h4>
+            <p>x = √(g<sub>ges</sub>² + (d/2)²) = √(13,66² + 5,66²) = √(186,51 + 32) = √218,51 ≈ <strong>14,8 cm</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-nav-footer">
+      <button type="button" class="btn btn-secondary" onclick="goToView('win')">← Zurück zur Glückwunsch-Seite</button>
+    </div>
+  </section>
+
+</main>
+
+<api-shim></api-shim>
+
+<script>
+const CODE_DIGITS = { s1: '7', s2: '4', s3: '9', s4: '2' };
+
+let appState = {
+  currentView: 'start',
+  unlockedMax: 0, // 0=start, 1=s1, 2=s2, 3=s3, 4=s4, 5=lock, 6=win/bonus
+  hangarOpen: false,
+  bonusLayer: 0,
+  picked1b: null,
+  selected2a: null,
+  solved: {
+    s1a: false, s1b: false, s1c: false,
+    s2a: false, s2b: false, s2c: false,
+    s3a: false, s3b: false, s3c: false,
+    s4a: false, s4b: false, s4c: false,
+    b1: false, b2: false, b3: false
+  },
+  inputs: {}
+};
+
+function parseGermanNum(str) {
+  if (typeof str !== 'string') return NaN;
+  const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+  if (cleaned === '') return NaN;
+  return Number(cleaned);
+}
+
+function near(val, target, tol) {
+  if (Number.isNaN(val)) return false;
+  return Math.abs(val - target) <= tol;
+}
+
+function setBanner(id, ok, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('is-ok', 'is-err');
+  el.classList.add('is-visible', ok ? 'is-ok' : 'is-err');
+}
+
+function showSolution(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('is-visible');
+}
+
+function toggleTip(tipId, btn) {
+  const el = document.getElementById(tipId);
+  if (!el) return;
+  const open = el.classList.toggle('is-visible');
+  if (btn) btn.classList.toggle('is-open', open);
+}
+
+function toggleBonusTip(tipId, btn, targetLayer) {
+  const el = document.getElementById(tipId);
+  if (!el) return;
+  const open = el.classList.toggle('is-visible');
+  if (btn) btn.classList.toggle('is-open', open);
+  if (open && targetLayer !== undefined) {
+    setBonusLayer(targetLayer);
+  }
+}
+
+function isStationSolved(num) {
+  const s = appState.solved;
+  if (num === 1) return s.s1a && s.s1b && s.s1c;
+  if (num === 2) return s.s2a && s.s2b && s.s2c;
+  if (num === 3) return s.s3a && s.s3b && s.s3c;
+  if (num === 4) return s.s4a && s.s4b && s.s4c;
+  return false;
+}
+
+function saveState() {
+  const inputIds = [
+    's1a-x', 's1a-y', 's1c-px-x', 's1c-px-y', 's1c-qy-x', 's1c-qy-y',
+    's2b-l', 's2b-b', 's2b-h', 's2c-1', 's2c-2', 's2c-3', 's2c-4',
+    's3a-c', 's3b-dx', 's3b-dy', 's3b-d', 's3c-x',
+    's4a-ans', 's4a-which', 's4b-x', 's4b-y', 's4c-ans',
+    'code-d1', 'code-d2', 'code-d3', 'code-d4',
+    'b-d', 'b-hp', 'b-g', 'b-x'
+  ];
+  inputIds.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) appState.inputs[id] = el.value;
+  });
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    window.notebookAppApi.setAppState(appState).catch(function() {});
+  }
+}
+
+function updateProgressionUI() {
+  let solvedCount = 0;
+  for (let i = 1; i <= 4; i++) {
+    if (isStationSolved(i)) {
+      solvedCount++;
+      if (appState.unlockedMax < i + 1) appState.unlockedMax = i + 1;
+    }
+  }
+  if (appState.hangarOpen && appState.unlockedMax < 6) {
+    appState.unlockedMax = 6;
+  }
+
+  // Station badges & Next buttons
+  const badgeIds = ['s1-code-badge', 's2-code-badge', 's3-code-badge', 's4-code-badge'];
+  const nextIds = ['btn-s1-next', 'btn-s2-next', 'btn-s3-next', 'btn-s4-next'];
+  const digits = [CODE_DIGITS.s1, CODE_DIGITS.s2, CODE_DIGITS.s3, CODE_DIGITS.s4];
+
+  for (let i = 1; i <= 4; i++) {
+    const ok = isStationSolved(i);
+    const b = document.getElementById(badgeIds[i - 1]);
+    if (b) {
+      b.textContent = ok ? `Code-Ziffer ${i}: ${digits[i - 1]}` : `Code-Ziffer ${i}: noch gesperrt`;
+      b.classList.toggle('is-unlocked', ok);
+    }
+    const nxt = document.getElementById(nextIds[i - 1]);
+    if (nxt) nxt.disabled = !ok;
+  }
+
+  // Header navigation pills
+  const navMap = [
+    { id: 'nav-start', view: 'start', req: 0, solved: false },
+    { id: 'nav-s1', view: 's1', req: 1, solved: isStationSolved(1) },
+    { id: 'nav-s2', view: 's2', req: 2, solved: isStationSolved(2) },
+    { id: 'nav-s3', view: 's3', req: 3, solved: isStationSolved(3) },
+    { id: 'nav-s4', view: 's4', req: 4, solved: isStationSolved(4) },
+    { id: 'nav-lock', view: 'lock', req: 5, solved: appState.hangarOpen }
+  ];
+  navMap.forEach(function(item) {
+    const btn = document.getElementById(item.id);
+    if (!btn) return;
+    btn.disabled = appState.unlockedMax < item.req;
+    btn.classList.toggle('is-active', appState.currentView === item.view);
+    btn.classList.toggle('is-solved', item.solved);
+  });
+
+  // Header lock badge
+  const lockBadge = document.getElementById('header-lock-badge');
+  const lockText = document.getElementById('header-lock-text');
+  const shackle = document.getElementById('header-lock-shackle');
+  if (lockBadge && lockText) {
+    lockBadge.classList.toggle('is-open', appState.hangarOpen);
+    lockText.textContent = appState.hangarOpen
+      ? `Hangar offen · 4/4`
+      : `Hangar verschlossen · ${solvedCount}/4`;
+  }
+  if (shackle) {
+    shackle.setAttribute('d', appState.hangarOpen ? 'M8 11V6a4 4 0 0 1 8 -1' : 'M8 11V7a4 4 0 0 1 8 0v4');
+  }
+
+  const summary = document.getElementById('lock-hints-summary');
+  if (summary) {
+    summary.textContent = `${CODE_DIGITS.s1} – ${CODE_DIGITS.s2} – ${CODE_DIGITS.s3} – ${CODE_DIGITS.s4}`;
+  }
+}
+
+function goToView(viewName) {
+  const reqMap = { start: 0, s1: 1, s2: 2, s3: 3, s4: 4, lock: 5, win: 6, bonus: 6 };
+  const req = reqMap[viewName] !== undefined ? reqMap[viewName] : 0;
+  if (appState.unlockedMax < req) return;
+
+  appState.currentView = viewName;
+  const views = document.querySelectorAll('.room-view');
+  views.forEach(function(v) { v.classList.remove('is-visible'); });
+  const target = document.getElementById(`view-${viewName}`);
+  if (target) target.classList.add('is-visible');
+
+  updateProgressionUI();
+  saveState();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startEscapeRoom() {
+  if (appState.unlockedMax < 1) appState.unlockedMax = 1;
+  goToView('s1');
+}
+
+function resetAllProgress(btn) {
+  if (btn && btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Wirklich alles zurücksetzen?`;
+    return;
+  }
+  if (btn) {
+    btn.dataset.armed = 'false';
+    btn.textContent = `Fortschritt zurücksetzen`;
+  }
+  appState = {
+    currentView: 'start',
+    unlockedMax: 0,
+    hangarOpen: false,
+    bonusLayer: 0,
+    picked1b: null,
+    selected2a: null,
+    solved: {
+      s1a: false, s1b: false, s1c: false,
+      s2a: false, s2b: false, s2c: false,
+      s3a: false, s3b: false, s3c: false,
+      s4a: false, s4b: false, s4c: false,
+      b1: false, b2: false, b3: false
+    },
+    inputs: {}
+  };
+  document.querySelectorAll('input, select').forEach(function(el) { el.value = ''; });
+  document.querySelectorAll('.feedback-banner').forEach(function(el) { el.classList.remove('is-visible', 'is-ok', 'is-err'); });
+  document.querySelectorAll('.solution-box').forEach(function(el) { el.classList.remove('is-visible'); });
+  document.querySelectorAll('.choice-card').forEach(function(el) { el.classList.remove('is-selected'); });
+  const disp = document.getElementById('s1b-picked-display');
+  if (disp) disp.textContent = `noch nicht gesetzt`;
+  drawCoord1b();
+  setBonusLayer(0);
+  updateProgressionUI();
+  saveState();
+}
+
+/* ==================== SVG COORDINATE HELPERS ==================== */
+function buildCoordGridSVG(svgId, opts) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const min = opts.min || -5;
+  const max = opts.max || 5;
+  const minY = opts.minY !== undefined ? opts.minY : min;
+  const maxY = opts.maxY !== undefined ? opts.maxY : max;
+  const pad = 28;
+  const w = Number(svg.getAttribute('viewBox').split(' ')[2]);
+  const h = Number(svg.getAttribute('viewBox').split(' ')[3]);
+  const stepX = (w - 2 * pad) / (max - min);
+  const stepY = (h - 2 * pad) / (maxY - minY);
+
+  function toPxX(x) { return pad + (x - min) * stepX; }
+  function toPxY(y) { return pad + (maxY - y) * stepY; }
+
+  let html = `<defs>
+    <marker id="arrow-${svgId}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="var(--ink-black)"/>
+    </marker>
+  </defs>`;
+
+  // Grid lines exactly on integer coordinates
+  for (let x = min; x <= max; x++) {
+    const px = toPxX(x);
+    html += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${h - pad}" stroke="${x === 0 ? 'var(--ink-black)' : 'var(--grid-line)'}" stroke-width="${x === 0 ? 2 : 1}"/>`;
+  }
+  for (let y = minY; y <= maxY; y++) {
+    const py = toPxY(y);
+    html += `<line x1="${pad}" y1="${py}" x2="${w - pad}" y2="${py}" stroke="${y === 0 ? 'var(--ink-black)' : 'var(--grid-line)'}" stroke-width="${y === 0 ? 2 : 1}"/>`;
+  }
+
+  // Axis lines with arrows
+  const axY = toPxY(0);
+  const axX = toPxX(0);
+  html += `<line x1="${pad - 6}" y1="${axY}" x2="${w - pad + 10}" y2="${axY}" stroke="var(--ink-black)" stroke-width="2" marker-end="url(#arrow-${svgId})"/>`;
+  html += `<line x1="${axX}" y1="${h - pad + 6}" x2="${axX}" y2="${pad - 10}" stroke="var(--ink-black)" stroke-width="2" marker-end="url(#arrow-${svgId})"/>`;
+  html += `<text x="${w - pad + 12}" y="${axY + 5}" font-size="13" font-weight="700" fill="var(--ink-black)">x</text>`;
+  html += `<text x="${axX + 8}" y="${pad - 8}" font-size="13" font-weight="700" fill="var(--ink-black)">y</text>`;
+
+  // Ticks and labels
+  for (let x = min; x <= max; x++) {
+    if (x === 0) continue;
+    const px = toPxX(x);
+    html += `<line x1="${px}" y1="${axY - 3}" x2="${px}" y2="${axY + 3}" stroke="var(--ink-black)" stroke-width="1.5"/>`;
+    html += `<text x="${px}" y="${axY + 15}" text-anchor="middle" font-size="11" font-family="Geist Mono, monospace" fill="var(--on-surface)">${x}</text>`;
+  }
+  for (let y = minY; y <= maxY; y++) {
+    if (y === 0) continue;
+    const py = toPxY(y);
+    html += `<line x1="${axX - 3}" y1="${py}" x2="${axX + 3}" y2="${py}" stroke="var(--ink-black)" stroke-width="1.5"/>`;
+    html += `<text x="${axX - 9}" y="${py + 4}" text-anchor="end" font-size="11" font-family="Geist Mono, monospace" fill="var(--on-surface)">${y}</text>`;
+  }
+
+  if (opts.extra) html += opts.extra(toPxX, toPxY);
+
+  svg.innerHTML = html;
+  return { toPxX, toPxY, min, max, minY, maxY, stepX, stepY, pad, w, h };
+}
+
+function drawAllStation1SVGs() {
+  buildCoordGridSVG('svg-1a', {
+    min: -5, max: 5,
+    extra: function(tx, ty) {
+      const cx = tx(-3), cy = ty(2);
+      return `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--christmas-red)" stroke="var(--surface-paper)" stroke-width="2"/>
+              <text x="${cx - 10}" y="${cy - 10}" font-size="14" font-weight="800" fill="var(--christmas-red)">A</text>`;
+    }
+  });
+  drawCoord1b();
+  buildCoordGridSVG('svg-1c', {
+    min: -5, max: 5,
+    extra: function(tx, ty) {
+      const px = tx(2), py = ty(4);
+      const qx = tx(-3), qy = ty(-1);
+      return `<circle cx="${px}" cy="${py}" r="5.5" fill="var(--primary)" stroke="var(--surface-paper)" stroke-width="1.8"/>
+              <text x="${px + 8}" y="${py - 6}" font-size="13" font-weight="800" fill="var(--primary)">P(2|4)</text>
+              <circle cx="${qx}" cy="${qy}" r="5.5" fill="var(--tertiary)" stroke="var(--surface-paper)" stroke-width="1.8"/>
+              <text x="${qx - 6}" y="${qy + 18}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--tertiary)">Q(−3|−1)</text>`;
+    }
+  });
+}
+
+function drawCoord1b() {
+  const geom = buildCoordGridSVG('svg-1b', {
+    min: -5, max: 5,
+    extra: function(tx, ty) {
+      if (!appState.picked1b) return '';
+      const cx = tx(appState.picked1b.x), cy = ty(appState.picked1b.y);
+      return `<circle cx="${cx}" cy="${cy}" r="6.5" fill="var(--christmas-red)" stroke="var(--tertiary-bright)" stroke-width="2.2"/>
+              <text x="${cx + 8}" y="${cy - 8}" font-size="13" font-weight="800" fill="var(--christmas-red)">B(${appState.picked1b.x}|${appState.picked1b.y})</text>`;
+    }
+  });
+  const svg = document.getElementById('svg-1b');
+  if (!svg || !geom) return;
+  svg.onclick = function(evt) {
+    const rect = svg.getBoundingClientRect();
+    const scaleX = geom.w / rect.width;
+    const scaleY = geom.h / rect.height;
+    const sx = (evt.clientX - rect.left) * scaleX;
+    const sy = (evt.clientY - rect.top) * scaleY;
+    const gx = Math.round(geom.min + (sx - geom.pad) / geom.stepX);
+    const gy = Math.round(geom.maxY - (sy - geom.pad) / geom.stepY);
+    if (gx < geom.min || gx > geom.max || gy < geom.minY || gy > geom.maxY) return;
+    appState.picked1b = { x: gx, y: gy };
+    const disp = document.getElementById('s1b-picked-display');
+    if (disp) disp.textContent = `B(${gx} | ${gy})`;
+    drawCoord1b();
+    saveState();
+  };
+}
+
+function drawStation2bSVG() {
+  const svg = document.getElementById('svg-2b');
+  if (!svg) return;
+  const k = 20;
+  let html = '';
+  for (let x = 0; x <= 360; x += k) {
+    html += `<line x1="${x}" y1="0" x2="${x}" y2="260" stroke="var(--grid-line)" stroke-width="1"/>`;
+  }
+  for (let y = 0; y <= 260; y += k) {
+    html += `<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="var(--grid-line)" stroke-width="1"/>`;
+  }
+  const x0 = 40, y0 = 220, w = 200, h = 120, dx = 80, dy = -80;
+  html += `<line x1="${x0}" y1="${y0}" x2="${x0 + dx}" y2="${y0 + dy}" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  html += `<line x1="${x0 + dx}" y1="${y0 + dy}" x2="${x0 + dx + w}" y2="${y0 + dy}" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  html += `<line x1="${x0 + dx}" y1="${y0 + dy}" x2="${x0 + dx}" y2="${y0 + dy - h}" stroke="var(--ink-black)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  html += `<rect x="${x0}" y="${y0 - h}" width="${w}" height="${h}" fill="none" stroke="var(--primary)" stroke-width="2.5"/>`;
+  html += `<line x1="${x0}" y1="${y0 - h}" x2="${x0 + dx}" y2="${y0 - h + dy}" stroke="var(--primary)" stroke-width="2.5"/>`;
+  html += `<line x1="${x0 + w}" y1="${y0 - h}" x2="${x0 + w + dx}" y2="${y0 - h + dy}" stroke="var(--primary)" stroke-width="2.5"/>`;
+  html += `<line x1="${x0 + w}" y1="${y0}" x2="${x0 + w + dx}" y2="${y0 + dy}" stroke="var(--primary)" stroke-width="2.5"/>`;
+  html += `<line x1="${x0 + dx}" y1="${y0 - h + dy}" x2="${x0 + w + dx}" y2="${y0 - h + dy}" stroke="var(--primary)" stroke-width="2.5"/>`;
+  html += `<line x1="${x0 + w + dx}" y1="${y0 - h + dy}" x2="${x0 + w + dx}" y2="${y0 + dy}" stroke="var(--primary)" stroke-width="2.5"/>`;
+  svg.innerHTML = html;
+}
+
+function drawStation3bSVG() {
+  buildCoordGridSVG('svg-3b', {
+    min: -4, max: 6, minY: -2, maxY: 5,
+    extra: function(tx, ty) {
+      const ax = tx(-2), ay = ty(-1);
+      const bx = tx(4), by = ty(3);
+      return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${ay}" stroke="var(--tertiary)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <line x1="${bx}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--tertiary)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--christmas-red)" stroke-width="2.6"/>
+              <text x="${(ax + bx) / 2 - 12}" y="${(ay + by) / 2 - 10}" font-size="14" font-weight="800" fill="var(--christmas-red)">d</text>
+              <circle cx="${ax}" cy="${ay}" r="5.5" fill="var(--primary)" stroke="var(--surface-paper)" stroke-width="1.8"/>
+              <text x="${ax - 6}" y="${ay + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">A(−2|−1)</text>
+              <circle cx="${bx}" cy="${by}" r="5.5" fill="var(--primary)" stroke="var(--surface-paper)" stroke-width="1.8"/>
+              <text x="${bx + 6}" y="${by - 8}" font-size="12" font-weight="800" fill="var(--primary)">B(4|3)</text>`;
+    }
+  });
+}
+
+/* ==================== STATION CHECK HANDLERS ==================== */
+function check1a() {
+  const x = parseGermanNum(document.getElementById('s1a-x').value);
+  const y = parseGermanNum(document.getElementById('s1a-y').value);
+  if (near(x, -3, 0.01) && near(y, 2, 0.01)) {
+    appState.solved.s1a = true;
+    setBanner('fb-1a', true, `Richtig! Der Punkt A hat die Koordinaten (−3 | 2).`);
+    showSolution('sol-1a');
+  } else {
+    setBanner('fb-1a', false, `Noch nicht ganz. Lies zuerst auf der waagrechten x-Achse ab (−3) und dann auf der y-Achse.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check1b() {
+  if (!appState.picked1b) {
+    setBanner('fb-1b', false, `Bitte klicke zuerst auf eine Kästchenkreuzung im Koordinatensystem.`);
+    return;
+  }
+  if (appState.picked1b.x === 4 && appState.picked1b.y === -3) {
+    appState.solved.s1b = true;
+    setBanner('fb-1b', true, `Perfekt gesetzt! Der Signalpunkt B(4 | −3) sitzt genau richtig.`);
+    showSolution('sol-1b');
+  } else {
+    setBanner('fb-1b', false, `Du hast (${appState.picked1b.x} | ${appState.picked1b.y}) gewählt. Gesucht ist B(4 | −3).`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check1c() {
+  const pxx = parseGermanNum(document.getElementById('s1c-px-x').value);
+  const pxy = parseGermanNum(document.getElementById('s1c-px-y').value);
+  const qyx = parseGermanNum(document.getElementById('s1c-qy-x').value);
+  const qyy = parseGermanNum(document.getElementById('s1c-qy-y').value);
+
+  if (near(pxx, 2, 0.01) && near(pxy, -4, 0.01) && near(qyx, 3, 0.01) && near(qyy, -1, 0.01)) {
+    appState.solved.s1c = true;
+    setBanner('fb-1c', true, `Super! Alle Spiegelpunkte stimmen. Code-Ziffer 1 (${CODE_DIGITS.s1}) wurde freigeschaltet!`);
+    showSolution('sol-1c');
+  } else {
+    setBanner('fb-1c', false, `Prüfe die Vorzeichen noch einmal: Bei der x-Achsen-Spiegelung wechselt nur y das Vorzeichen, bei der y-Achsen-Spiegelung nur x.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function select2a(idx) {
+  appState.selected2a = idx;
+  for (let i = 1; i <= 4; i++) {
+    const c = document.getElementById(`choice-2a-${i}`);
+    if (c) c.classList.toggle('is-selected', i === idx);
+  }
+  saveState();
+}
+
+function check2a() {
+  if (!appState.selected2a) {
+    setBanner('fb-2a', false, `Bitte wähle zuerst eines der vier Schrägbilder aus.`);
+    return;
+  }
+  if (appState.selected2a === 2) {
+    appState.solved.s2a = true;
+    setBanner('fb-2a', true, `Richtig! Bild B hält alle Schrägbild-Zeichenregeln ein.`);
+    showSolution('sol-2a');
+  } else {
+    setBanner('fb-2a', false, `Dieses Schrägbild hat noch einen Zeichenfehler. Schau dir die Wichtel-Tipps zu verdeckten Kanten und Parallelität an.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check2b() {
+  const l = parseGermanNum(document.getElementById('s2b-l').value);
+  const b = parseGermanNum(document.getElementById('s2b-b').value);
+  const h = parseGermanNum(document.getElementById('s2b-h').value);
+  if (near(l, 5, 0.05) && near(b, 4, 0.05) && near(h, 3, 0.05)) {
+    appState.solved.s2b = true;
+    setBanner('fb-2b', true, `Exakt bestimmt! Die Kiste misst 5 cm × 4 cm × 3 cm.`);
+    showSolution('sol-2b');
+  } else {
+    setBanner('fb-2b', false, `Überprüfe die Kästchenanzahl noch einmal. Tipp 1 erklärt dir den Maßstab für die Tiefe!`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check2c() {
+  const a1 = document.getElementById('s2c-1').value;
+  const a2 = document.getElementById('s2c-2').value;
+  const a3 = document.getElementById('s2c-3').value;
+  const a4 = document.getElementById('s2c-4').value;
+  if (!a1 || !a2 || !a3 || !a4) {
+    setBanner('fb-2c', false, `Bitte ordne allen vier Aussagen ein Viereck zu.`);
+    return;
+  }
+  if (a1 === 'Raute' && a2 === 'Trapez' && a3 === 'Rechteck' && a4 === 'Drachenviereck') {
+    appState.solved.s2c = true;
+    setBanner('fb-2c', true, `Alle vier Zuordnungen sind richtig! Code-Ziffer 2 (${CODE_DIGITS.s2}) wurde freigeschaltet!`);
+    showSolution('sol-2c');
+  } else {
+    setBanner('fb-2c', false, `Mindestens eine Zuordnung stimmt noch nicht. Vergleiche die Eigenschaften mit den Wichtel-Tipps.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check3a() {
+  const c = parseGermanNum(document.getElementById('s3a-c').value);
+  if (near(c, 7.5, 0.06)) {
+    appState.solved.s3a = true;
+    setBanner('fb-3a', true, `Richtig! Die Strebe ist c = 7,5 m lang.`);
+    showSolution('sol-3a');
+  } else {
+    setBanner('fb-3a', false, `Noch nicht richtig. Berechne √(4,5² + 6,0²) mit dem Taschenrechner.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check3b() {
+  const dx = parseGermanNum(document.getElementById('s3b-dx').value);
+  const dy = parseGermanNum(document.getElementById('s3b-dy').value);
+  const d = parseGermanNum(document.getElementById('s3b-d').value);
+  if (near(Math.abs(dx), 6, 0.05) && near(Math.abs(dy), 4, 0.05) && near(d, 7.21, 0.08)) {
+    appState.solved.s3b = true;
+    setBanner('fb-3b', true, `Sehr gut! Mit Δx = 6 und Δy = 4 erhältst du d ≈ 7,2.`);
+    showSolution('sol-3b');
+  } else {
+    setBanner('fb-3b', false, `Prüfe die beiden Differenzen Δx und Δy und setze sie in √((Δx)² + (Δy)²) ein.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check3c() {
+  const x = parseGermanNum(document.getElementById('s3c-x').value);
+  if (near(x, 12.5, 0.06)) {
+    appState.solved.s3c = true;
+    setBanner('fb-3c', true, `Stark gerechnet! x = 12,5 cm. Code-Ziffer 3 (${CODE_DIGITS.s3}) wurde freigeschaltet!`);
+    showSolution('sol-3c');
+  } else {
+    setBanner('fb-3c', false, `Noch nicht ganz. Berechne erst die Trennstrecke y mit 6,0 cm und 8,0 cm, danach x.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check4a() {
+  const ans = document.getElementById('s4a-ans').value;
+  const which = document.getElementById('s4a-which').value;
+  if (!ans || !which) {
+    setBanner('fb-4a', false, `Bitte triff bei beiden Feldern eine Auswahl.`);
+    return;
+  }
+  if (ans === 'nein' && which === 'III') {
+    appState.solved.s4a = true;
+    setBanner('fb-4a', true, `Richtig erkannt! Gleichung (III) ergibt 10 ≠ 12.`);
+    showSolution('sol-4a');
+  } else {
+    setBanner('fb-4a', false, `Setze x = 3 und y = −1 noch einmal sorgfältig in alle drei Gleichungen ein.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check4b() {
+  const x = parseGermanNum(document.getElementById('s4b-x').value);
+  const y = parseGermanNum(document.getElementById('s4b-y').value);
+  if (near(x, 2, 0.02) && near(y, 3, 0.02)) {
+    appState.solved.s4b = true;
+    setBanner('fb-4b', true, `Korrekt! Die Lösung ist (2 | 3) und erfüllt alle drei Gleichungen.`);
+    showSolution('sol-4b');
+  } else {
+    setBanner('fb-4b', false, `Rechne mit dem Einsetzungsverfahren aus Tipp 2: Setze y = 2x − 1 in (II) ein.`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function check4c() {
+  const ans = document.getElementById('s4c-ans').value;
+  if (!ans) {
+    setBanner('fb-4c', false, `Bitte wähle eine Antwort aus.`);
+    return;
+  }
+  if (ans === 'leer') {
+    appState.solved.s4c = true;
+    setBanner('fb-4c', true, `Richtig! Wegen des Widerspruchs in (III) ist L = { }. Code-Ziffer 4 (${CODE_DIGITS.s4}) wurde freigeschaltet!`);
+    showSolution('sol-4c');
+  } else {
+    setBanner('fb-4c', false, `Überprüfe das Ergebnis aus (I) und (II) unbedingt auch in Gleichung (III)!`);
+  }
+  updateProgressionUI();
+  saveState();
+}
+
+function unlockHangar() {
+  const d1 = document.getElementById('code-d1').value.trim();
+  const d2 = document.getElementById('code-d2').value.trim();
+  const d3 = document.getElementById('code-d3').value.trim();
+  const d4 = document.getElementById('code-d4').value.trim();
+  if (d1 === CODE_DIGITS.s1 && d2 === CODE_DIGITS.s2 && d3 === CODE_DIGITS.s3 && d4 === CODE_DIGITS.s4) {
+    appState.hangarOpen = true;
+    appState.unlockedMax = 6;
+    setBanner('fb-lock', true, `Code akzeptiert! Das Hangar-Tor öffnet sich!`);
+    updateProgressionUI();
+    saveState();
+    setTimeout(function() { goToView('win'); }, 650);
+  } else {
+    setBanner('fb-lock', false, `Falscher Code (${d1 || '?'}-${d2 || '?'}-${d3 || '?'}-${d4 || '?'}). Prüfe deine gesammelten Code-Ziffern!`);
+  }
+}
+
+/* ==================== BONUS 3D TOWER DRAWING & CHECKS ==================== */
+function setBonusLayer(level) {
+  appState.bonusLayer = level;
+  for (let i = 0; i <= 4; i++) {
+    const b = document.getElementById(`b-layer-${i}`);
+    if (b) b.classList.toggle('is-active', i === level);
+  }
+  drawBonus3D(level);
+  saveState();
+}
+
+function drawBonus3D(level) {
+  const svg = document.getElementById('svg-bonus-3d');
+  if (!svg) return;
+  // Cube base front-left A=(75,355), front-right B=(235,355) [width 160],
+  // back-right C=(295,295), back-left D=(135,295) [shift +60, -60]
+  // Cube top front-left E=(75,195), F=(235,195), G=(295,135), H=(135,135) [height 160]
+  // Top square center M_top = (185, 165)
+  // Bottom square center M_bot = (185, 325)
+  // Pyramid apex S = (185, 52)
+  const A = [75, 355], B = [235, 355], C = [295, 295], D = [135, 295];
+  const E = [75, 195], F = [235, 195], G = [295, 135], H = [135, 135];
+  const Mt = [185, 165], Mb = [185, 325], S = [185, 52];
+
+  function seg(p1, p2, col, w, dash) {
+    return `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+  }
+
+  let html = '';
+  // Hidden cube edges
+  html += seg(A, D, 'var(--on-surface-variant)', 1.7, '6 5');
+  html += seg(D, C, 'var(--on-surface-variant)', 1.7, '6 5');
+  html += seg(D, H, 'var(--on-surface-variant)', 1.7, '6 5');
+  // Hidden pyramid edge S-H
+  html += seg(S, H, 'var(--on-surface-variant)', 1.7, '6 5');
+
+  // Visible cube edges
+  html += seg(A, B, 'var(--ink-black)', 2.2);
+  html += seg(B, C, 'var(--ink-black)', 2.2);
+  html += seg(E, F, 'var(--ink-black)', 2.2);
+  html += seg(F, G, 'var(--ink-black)', 2.2);
+  html += seg(G, H, 'var(--ink-black)', 2.2);
+  html += seg(H, E, 'var(--ink-black)', 2.2);
+  html += seg(A, E, 'var(--ink-black)', 2.2);
+  html += seg(B, F, 'var(--ink-black)', 2.2);
+  html += seg(C, G, 'var(--ink-black)', 2.2);
+
+  // Visible pyramid edges
+  html += seg(S, E, 'var(--ink-black)', 2.2);
+  html += seg(S, F, 'var(--ink-black)', 2.2);
+  html += seg(S, G, 'var(--ink-black)', 2.2);
+
+  // Layer 1+: d (Hilfsdreieck 1 in base: B-C-D with two 8.0 cm legs, hypotenuse d = B-D)
+  if (level >= 1) {
+    html += `<polygon points="${B[0]},${B[1]} ${C[0]},${C[1]} ${D[0]},${D[1]}" fill="var(--bonus-tri-1-fill)"/>`;
+    html += seg(B, D, 'var(--data-4)', 2.8, '7 4');
+    html += `<text x="155" y="318" font-size="14" font-weight="800" fill="var(--data-4)">d</text>`;
+    if (level >= 2) {
+      html += seg(Mt, F, 'var(--data-4)', 2, '4 4');
+      html += `<text x="206" y="188" font-size="12" font-weight="700" fill="var(--data-4)">d/2</text>`;
+    }
+  }
+
+  // Layer 2+: hp (and Hilfsdreieck 2: S-Mt-F)
+  if (level >= 2) {
+    html += `<polygon points="${S[0]},${S[1]} ${Mt[0]},${Mt[1]} ${F[0]},${F[1]}" fill="var(--bonus-tri-2-fill)"/>`;
+    html += seg(S, Mt, 'var(--tertiary)', 2.8);
+    html += `<text x="166" y="114" font-size="14" font-weight="800" fill="var(--tertiary)">hₚ</text>`;
+  }
+
+  // Layer 3+: g_ges (total height S to Mb)
+  if (level >= 3) {
+    html += seg(Mt, Mb, 'var(--primary)', 2.8);
+    html += seg(S, Mb, 'var(--primary)', 2.8);
+    html += `<text x="144" y="255" font-size="14" font-weight="800" fill="var(--primary)">g_ges</text>`;
+    html += seg(Mb, B, 'var(--data-4)', 2.2, '4 4');
+  }
+
+  // Layer 4: x (girlande S to front-right bottom corner B + Hilfsdreieck 3: S-Mb-B)
+  if (level >= 4) {
+    html += `<polygon points="${S[0]},${S[1]} ${Mb[0]},${Mb[1]} ${B[0]},${B[1]}" fill="var(--bonus-tri-3-fill)"/>`;
+    html += seg(S, B, 'var(--christmas-red)', 3.4);
+    html += `<text x="216" y="218" font-size="15" font-weight="800" fill="var(--christmas-red)">x</text>`;
+  }
+
+  // Exact template dimensions: 8,0 cm on right lateral edge of pyramid (S-G) and 8,0 cm on right front cube edge (B-F)
+  html += `<text x="250" y="90" font-size="14" font-weight="800" fill="var(--ink-black)">8,0 cm</text>`;
+  html += `<text x="245" y="278" font-size="14" font-weight="800" fill="var(--ink-black)">8,0 cm</text>`;
+  html += `<circle cx="${S[0]}" cy="${S[1]}" r="4" fill="var(--tertiary-bright)" stroke="var(--ink-black)" stroke-width="1.2"/>`;
+
+  svg.innerHTML = html;
+}
+
+function checkBonus1() {
+  const d = parseGermanNum(document.getElementById('b-d').value);
+  if (near(d, 11.31, 0.08)) {
+    appState.solved.b1 = true;
+    setBanner('fb-b1', true, `Perfekt! Die Basisdiagonale beträgt d ≈ 11,3 cm.`);
+    showSolution('sol-b1');
+    setBonusLayer(1);
+  } else {
+    setBanner('fb-b1', false, `Noch nicht ganz. Nutze das Hilfsdreieck 1 mit zwei 8,0 cm langen Katheten.`);
+  }
+  saveState();
+}
+
+function checkBonus2() {
+  const hp = parseGermanNum(document.getElementById('b-hp').value);
+  const g = parseGermanNum(document.getElementById('b-g').value);
+  if (near(hp, 5.66, 0.08) && near(g, 13.66, 0.12)) {
+    appState.solved.b2 = true;
+    setBanner('fb-b2', true, `Richtig! hₚ ≈ 5,7 cm und g_ges ≈ 13,7 cm.`);
+    showSolution('sol-b2');
+    setBonusLayer(3);
+  } else {
+    setBanner('fb-b2', false, `Prüfe hₚ = √(8,0² − (d/2)²) und addiere anschließend die Würfelhöhe 8,0 cm.`);
+  }
+  saveState();
+}
+
+function checkBonus3() {
+  const x = parseGermanNum(document.getElementById('b-x').value);
+  if (near(x, 14.78, 0.12)) {
+    appState.solved.b3 = true;
+    setBanner('fb-b3', true, `Grandios! Die goldene Girlande ist x ≈ 14,8 cm lang. Alle Bonus-Aufgaben gelöst!`);
+    showSolution('sol-b3');
+    setBonusLayer(4);
+    const badge = document.getElementById('bonus-status-badge');
+    if (badge) badge.textContent = `Profi-Challenge gemeistert!`;
+  } else {
+    setBanner('fb-b3', false, `Noch nicht richtig. Nutze Hilfsdreieck 3 mit g_ges und d/2 als Katheten.`);
+  }
+  saveState();
+}
+
+/* ==================== INIT & RESTORE ==================== */
+async function initApp() {
+  drawAllStation1SVGs();
+  drawStation2bSVG();
+  drawStation3bSVG();
+  drawBonus3D(0);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        appState = Object.assign(appState, saved);
+        if (saved.inputs) {
+          Object.keys(saved.inputs).forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.value = saved.inputs[id];
+          });
+        }
+        if (appState.picked1b) {
+          const disp = document.getElementById('s1b-picked-display');
+          if (disp) disp.textContent = `B(${appState.picked1b.x} | ${appState.picked1b.y})`;
+          drawCoord1b();
+        }
+        if (appState.selected2a) {
+          select2a(appState.selected2a);
+        }
+        const solMap = {
+          s1a: 'sol-1a', s1b: 'sol-1b', s1c: 'sol-1c',
+          s2a: 'sol-2a', s2b: 'sol-2b', s2c: 'sol-2c',
+          s3a: 'sol-3a', s3b: 'sol-3b', s3c: 'sol-3c',
+          s4a: 'sol-4a', s4b: 'sol-4b', s4c: 'sol-4c',
+          b1: 'sol-b1', b2: 'sol-b2', b3: 'sol-b3'
+        };
+        Object.keys(solMap).forEach(function(k) {
+          if (appState.solved[k]) showSolution(solMap[k]);
+        });
+        setBonusLayer(appState.bonusLayer || 0);
+        if (appState.currentView) {
+          const views = document.querySelectorAll('.room-view');
+          views.forEach(function(v) { v.classList.remove('is-visible'); });
+          const target = document.getElementById(`view-${appState.currentView}`);
+          if (target) target.classList.add('is-visible');
+        }
+      }
+    } catch (e) {}
+  }
+
+  document.querySelectorAll('input, select').forEach(function(el) {
+    el.addEventListener('change', saveState);
+  });
+
+  updateProgressionUI();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
